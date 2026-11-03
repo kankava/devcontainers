@@ -1,0 +1,102 @@
+name: Features
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "test/**", "images/base-debian/**", "!images/base-debian/*.md", ".github/workflows/features.yml"]
+  pull_request:
+    paths: ["src/**", "test/**", "images/base-debian/**", "!images/base-debian/*.md", ".github/workflows/features.yml"]
+  workflow_dispatch:
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      features: ${{ steps.list.outputs.features }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        run: echo "features=$(find src -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install -g @devcontainers/cli
+      - name: Feature READMEs match devcontainer-feature.json and NOTES.md
+        run: |
+          scripts/docs.sh
+          git diff --exit-code -- src || { echo "::error::Feature READMEs are out of date: run scripts/docs.sh and commit the result"; exit 1; }
+
+  # A feature only republishes when its version changes, while images are built from src/
+  # directly: a change without a version bump would reach the images but not the feature
+  versions:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # for the tags of published versions, e.g. feature_cpp_1.0.0
+      - name: Changed features have a new version
+        run: |
+          status=0
+          for dir in src/*/; do
+              feature="$(basename "${dir}")"
+              version="$(jq -r .version "${dir}devcontainer-feature.json")"
+              # Not published yet: nothing to compare with
+              git rev-parse -q --verify "refs/tags/feature_${feature}_${version}" > /dev/null || continue
+              if ! git diff --quiet "feature_${feature}_${version}" HEAD -- "${dir}" ":(exclude)${dir}*.md"; then
+                  echo "::error::src/${feature} changed since version ${version} was published: bump its version in devcontainer-feature.json"
+                  status=1
+              fi
+          done
+          exit "${status}"
+
+  # One job per feature, base image and architecture, so large features each get a fresh disk
+  test:
+    needs: list
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        feature: ${{ fromJSON(needs.list.outputs.features) }}
+        # Our own base (non-root user) and a bare distro image (root), to keep features portable
+        base-image:
+          - ghcr.io/kankava/devcontainer-images/base:latest
+          - debian:trixie
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install -g @devcontainers/cli
+      # Build base from this commit rather than pulling it, so tests don't depend on the Images workflow.
+      # Only its default variant, which base:latest is
+      - if: startsWith(matrix.base-image, 'ghcr.io/kankava/')
+        run: VARIANT="$(scripts/image-info.sh base-debian | jq -r '.variants[0]')" scripts/build.sh base-debian
+      # Scenarios (test/<feature>/scenarios.json) pick their own image, so run them in one of the two jobs only
+      - run: >-
+          devcontainer features test --features "${{ matrix.feature }}" --base-image "${{ matrix.base-image }}"
+          ${{ startsWith(matrix.base-image, 'ghcr.io/kankava/') && '--skip-scenarios' || '' }}
+
+  publish:
+    needs: [docs, versions, test]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the action tags the repo with each published feature version
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: devcontainers/action@v1
+        with:
+          publish-features: "true"
+          base-path-to-features: ./src
+          features-namespace: kankava/devcontainer-features
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

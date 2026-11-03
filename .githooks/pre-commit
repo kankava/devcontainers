@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Keeps src/<feature>/README.md in step with devcontainer-feature.json and NOTES.md.
+# For each feature whose devcontainer-feature.json or NOTES.md the commit changes, regenerate
+# its README; if that differs from what's staged, stop the commit so it can be reviewed and staged.
+#
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+
+features="$(git diff --cached --name-only \
+    | sed -nE 's#^src/([^/]+)/(devcontainer-feature\.json|NOTES\.md)$#\1#p' | sort -u)"
+[[ -n "${features}" ]] || exit 0
+
+if [[ -z "${DEVCONTAINER:-}" ]] && ! command -v devcontainer > /dev/null; then
+    echo "pre-commit: devcontainer CLI not found, not regenerating feature READMEs (CI still checks them)" >&2
+    exit 0
+fi
+
+if ! output="$(scripts/docs.sh 2>&1)"; then
+    echo "${output}" >&2
+    exit 1
+fi
+
+stale=()
+for feature in ${features}; do
+    readme="src/${feature}/README.md"
+    # Feature removed in this commit: nothing to keep in step
+    [[ -f "src/${feature}/devcontainer-feature.json" ]] || continue
+    # Not staged at all yet, or the regenerated file differs from the staged one
+    if [[ -z "$(git ls-files -- "${readme}")" ]] || ! git diff --quiet -- "${readme}"; then
+        stale+=("${readme}")
+    fi
+done
+
+if (( ${#stale[@]} > 0 )); then
+    echo "pre-commit: these feature READMEs differ from what's staged:" >&2
+    printf '  %s\n' "${stale[@]}" >&2
+    echo "Review them, git add, and commit again." >&2
+    exit 1
+fi

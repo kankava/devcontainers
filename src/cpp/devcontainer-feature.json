@@ -1,0 +1,21 @@
+{
+  "id": "cpp",
+  "version": "1.0.0",
+  "name": "C and C++",
+  "description": "GCC and Clang with clangd, clang-format, clang-tidy, CMake, Ninja, gdb, lldb and valgrind.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/cpp",
+  "capAdd": [
+    "SYS_PTRACE"
+  ],
+  "securityOpt": [
+    "seccomp=unconfined"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "llvm-vs-code-extensions.vscode-clangd",
+        "vadimcn.vscode-lldb"
+      ]
+    }
+  }
+}

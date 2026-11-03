@@ -7,15 +7,18 @@ Prebuilt development container images and reusable [Dev Container Features](http
 | Image `ghcr.io/kankava/devcontainer-images/…` | Built from                                  | Contents                                              |
 | --------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
 | [`base`](images/base-debian)                  | [Dockerfile](images/base-debian/Dockerfile) | Debian trixie, git, curl, sudo, user `dev` (UID 1000) |
+| `cpp`                                         | base + [cpp](src/cpp)                       | GCC, Clang, clangd, CMake, Ninja, gdb, lldb, valgrind |
 
 Every image is built for amd64 and arm64 (Apple Silicon Macs, ARM Linux). Docker pulls the right one for the machine.
+
+Each feature is also published on its own as `ghcr.io/kankava/devcontainer-features/<name>:1`. Its README (linked above) lists its options and details. Features install for the machine they run on, amd64 or arm64.
 
 ## Using an image
 
 In a project, create `.devcontainer/devcontainer.json`:
 
 ```jsonc
-{ "image": "ghcr.io/kankava/devcontainer-images/base:latest" }
+{ "image": "ghcr.io/kankava/devcontainer-images/cpp:latest" }
 ```
 
 Then open it with any of these:
@@ -30,13 +33,17 @@ Then open it with any of these:
   The images have vim, for quick edits and git's commit messages, but not your own editor: install it from your dotfiles' install script so your config comes with it.
 
 - **Zed**: open the folder and accept the "Open in Dev Container" prompt.
-- **VS Code**: "Dev Containers: Reopen in Container".
+- **VS Code**: "Dev Containers: Reopen in Container". Each language's extensions are installed automatically.
 - **JetBrains IDEs**: "Remote Development → Dev Containers".
 - **Plain Docker or Podman**, no devcontainer tooling needed:
 
   ```sh
-  docker run --rm -it -v "$PWD":/workspaces/app -w /workspaces/app ghcr.io/kankava/devcontainer-images/base bash
+  docker run --rm -it -v "$PWD":/workspaces/app -w /workspaces/app ghcr.io/kankava/devcontainer-images/cpp bash
   ```
+
+  Container settings from the image's metadata, such as the debugger permissions for `cpp`, aren't applied this way. Each feature's README lists the `docker run` flags it needs.
+
+Language servers and formatters live in the image, not in editor extensions, so every editor gets the same tooling.
 
 To pick up a newer image, `docker pull` it and recreate the container (`devcontainer up --workspace-folder . --remove-existing-container`).
 
@@ -56,11 +63,13 @@ Each version is built and published once. Debian's security updates come as new 
 
 `base` is built in variants, each on a different tag of Debian's image and named at the end of its tags. There's one so far, `trixie`, built on `debian:trixie`, with the tags above: as the default variant, it also gets `latest` and the bare version (`1`, `1.0`, `1.0.0`).
 
-Images built on base pick one of its variants in their `devcontainer.json` (`base:1.0.0-trixie`) and name it in their tags. A new variant is another tag of Debian's image, added to `variants` in `images/base-debian/image.json` in a minor release of base. A `trixie-slim` variant, for example, would be published as `trixie-slim`, `debian13-slim`, `debian-slim` and `1-trixie-slim` to `1.0.0-trixie-slim`, but not as `latest` or the bare version.
+The other images are built on one variant of base, which they pick in their `devcontainer.json` (`base:1.0.0-trixie`) and name in their tags (`cpp:1.0.0-trixie`). They're all on the default variant, which the features are tested on. A new variant is another tag of Debian's image, added to `variants` in `images/base-debian/image.json` in a minor release of base. A `trixie-slim` variant, for example, would be published as `trixie-slim`, `debian13-slim`, `debian-slim` and `1-trixie-slim` to `1.0.0-trixie-slim`, but not as `latest` or the bare version.
 
 ## Repository layout
 
 ```text
+src/<feature>/         devcontainer-feature.json, install.sh, NOTES.md, and README.md (generated)
+test/<feature>/        test.sh, plus optional scenarios.json for testing options
 images/<image>/        devcontainer.json (+ Dockerfile for a base image) that an image is built from, image.json with its version, and an optional test.sh
                        a base image (images/base-debian/) is published as base, in the variants listed in its image.json, and its README.md lists what's in it
 scripts/build.sh       builds images (and pushes with --push)
@@ -68,27 +77,49 @@ scripts/test.sh        tests built images
 scripts/bump.sh        bumps versions for a release
 scripts/inputs.sh      lists the files an image is built from, for the version checks
 scripts/image-info.sh  where an image is published, its variants, and the image it builds on
+scripts/docs.sh        regenerates the feature READMEs
+.githooks/             pre-commit hook that keeps the feature READMEs in sync
 ```
 
 ## Building locally
 
 ```sh
 scripts/build.sh                 # all images, base first
-scripts/build.sh base-debian     # specific images
-scripts/test.sh base-debian      # test built images
+scripts/build.sh base-debian cpp # specific images
+scripts/test.sh cpp              # test built images, with their features' tests
+devcontainer features test --features cpp --base-image ghcr.io/kankava/devcontainer-images/base:latest
+scripts/docs.sh                  # after changing a feature's options or NOTES.md
 ```
 
 Local builds are for the machine's own architecture, in each of the image's variants, tagged with its version and the variant (`1.0.0-trixie`), and for the default variant also `latest` and the bare version. `VARIANT=<variant>` builds or tests one variant only.
 
 Without a global CLI install, prefix with `DEVCONTAINER="npx -y @devcontainers/cli"`.
 
+Run one `devcontainer features test` at a time on a machine: when a run finishes, it removes every feature-test container on the Docker host, including those of a run still in progress.
+
+After cloning, enable the repository's git hooks once:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+The pre-commit hook regenerates the feature READMEs when a commit changes a feature's `devcontainer-feature.json` or `NOTES.md`, and stops the commit if a README needs staging. It skips itself when the devcontainer CLI isn't installed; CI checks the READMEs either way.
+
+## Adding a language
+
+1. `src/<lang>/devcontainer-feature.json` and `src/<lang>/install.sh`. The script runs as root; `$_REMOTE_USER` is the user the container will run as. Install language servers and formatters, not just the compiler.
+2. `src/<lang>/NOTES.md` with anything beyond the options, then `scripts/docs.sh`.
+3. `test/<lang>/test.sh`.
+4. `images/<lang>/devcontainer.json` on the current version and a variant of base, or of another image it extends, like the other images, using `"./features/<lang>"`, and `images/<lang>/image.json` with `{ "version": "1.0.0" }`, if the toolchain is slow enough to be worth prebuilding, and a row in the table above.
+
 ## Publishing
 
 GitHub Actions does the publishing, but the scripts run anywhere, so another CI system or registry works too.
 
+- **Features** (`.github/workflows/features.yml`): checks that the feature READMEs are up to date and tests every feature on push, then publishes to `ghcr.io/kankava/devcontainer-features/*` each feature whose `version` in `devcontainer-feature.json` isn't published yet. CI fails when a published feature's files change without a new version.
 - **Images** (`.github/workflows/images.yml`): on a push to `main`, publishes every image whose version in `image.json` isn't published yet, with the tags from [Using an image](#using-an-image). Each variant builds natively on each architecture's runner (`ubuntu-latest`, `ubuntu-24.04-arm`), where the image's tests run before it's pushed as `build-<variant>-<arch>`. Then [build-image.yml](.github/workflows/build-image.yml) combines the architectures into the published tags and creates a GitHub release, tagged `image_<name>_<version>` in git, with the commits since the previous version. `<name>` is the image's folder, so base's releases are `base-debian <version>`. Images built on other images come after them: the base images first, then the images on base, then the images on those. The architectures per image are set in the workflow's `prepare` job. Running the workflow by hand publishes whatever a failed run left unpublished.
 
-GitHub's ARM runners are free for public repositories; a private one needs paid larger runners.
+Features are tested on both architectures too. GitHub's ARM runners are free for public repositories; a private one needs paid larger runners.
 
 Packages published from a public repository like this one are public too, so pulling them needs no login.
 
@@ -102,6 +133,7 @@ A release is a commit that bumps versions: CI then publishes every image with a 
 scripts/bump.sh image base-debian patch   # Debian's security updates: every image gets a new patch version
 scripts/bump.sh image base-debian minor   # a change to base, which every image builds on
 scripts/bump.sh image <name> patch        # a change to one image's devcontainer.json, and the images built on it
+scripts/bump.sh feature <name> minor      # a change to a feature: the feature, every image that includes it, and the images built on those
 ```
 
 | Level | When                                                  | Examples                                                           |
@@ -110,7 +142,7 @@ scripts/bump.sh image <name> patch        # a change to one image's devcontainer
 | minor | something added, and projects keep working            | a new package or variant of base, a new feature option             |
 | major | something removed or changed, so projects might break | moving to a new Debian release, removing a tool, renaming the user |
 
-Each version moves one level up from its last published one, and only once however often the script runs. The other images build on an exact version and variant of base (`base:1.0.0-trixie` in their `devcontainer.json`), or of another image they extend, so bumping an image moves the images built on it to its new version and bumps them too, down the chain.
+Each version moves one level up from its last published one, and only once however often the script runs. The other images build on an exact version and variant of base (`base:1.0.0-trixie` in their `devcontainer.json`), or of another image they extend, so bumping an image moves the images built on it to its new version and bumps them too, down the chain. Features have versions of their own, in `devcontainer-feature.json`, since they're also published on their own.
 
 CI refuses to publish when an image's files (its folder, its features, and those of the image it builds on) changed since its published version without a bump, when an image builds on an older version of its parent than the current one, or when a version goes down.
 
