@@ -101,7 +101,20 @@ tlmgr option repository "${repository}"
 
 mapfile -t packages < <(sed -e 's/#.*//' "${feature_dir}/packages.txt" | tr -s ' \t' '\n' | grep -v '^$')
 read -ra extra <<< "${EXTRA_PACKAGES//,/ }"
-tlmgr install "${packages[@]}" "${extra[@]}"
+# tlmgr skips a package whose download fails and still exits 0, so install again, after a pause
+# for a mirror that's down, while a dry run still lists packages (dependencies included)
+for attempt in 1 2 3; do
+    tlmgr install "${packages[@]}" "${extra[@]}"
+    plan="$(tlmgr install --dry-run "${packages[@]}" "${extra[@]}")"
+    mapfile -t missing < <(sed -n 's/^\[[^]]*\] install: \([^ ]*\) .*/\1/p' <<< "${plan}")
+    (( ${#missing[@]} > 0 )) || break
+    echo "TeX Live packages not installed (attempt ${attempt} of 3): ${missing[*]}" >&2
+    (( attempt == 3 )) || sleep $(( attempt * 30 ))
+done
+if (( ${#missing[@]} > 0 )); then
+    echo "Couldn't install these TeX Live packages: ${missing[*]}" >&2
+    exit 1
+fi
 
 # Only the LuaTeX formats are used: drop the pdfTeX and DVI ones, also for later tlmgr installs
 # (fmtutil exits with 1 even when it disabled the format)
