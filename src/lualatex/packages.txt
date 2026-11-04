@@ -1,0 +1,39 @@
+# TeX Live packages that install.sh installs (one or more per line, `#` comments), on top of
+# scheme-infraonly (texlive.profile). `tlmgr install` doesn't resolve LaTeX-level dependencies, so
+# they're listed explicitly. To find the package that provides a missing file:
+#   tlmgr search --global --file <name>.sty
+# A package added here is a minor release of the feature.
+
+# --- Engine, format, build tools ---------------------------------------------
+collection-basic collection-latex
+luatex luahbtex luaotfload lualibs luatexbase lualatex-math lua-uni-algos luacode ctablestack
+latexmk
+texcount   # word counts, also for LaTeX Workshop
+
+# --- Languages: English, Swedish, Georgian -----------------------------------
+babel-english babel-swedish
+hyphen-english hyphen-swedish hyphen-georgian
+csquotes
+
+# --- Fonts (more come from install.sh) ---------------------------------------
+fontspec unicode-math
+lm lm-math libertinus-fonts inconsolata firamath fontawesome5
+
+# --- General document machinery ----------------------------------------------
+koma-script geometry microtype xcolor enumitem caption float newfloat
+etoolbox xpatch iftex needspace lettrine minifp emptypage ragged2e
+booktabs multirow cleveref xurl lua-ul luacolor metalogo preprint xkeyval accsupp unicode-data
+
+# --- Math and science ----------------------------------------------------------
+mathtools amscls siunitx
+
+# --- Code, algorithms, diagrams ----------------------------------------------
+minted latex2pydata fancyvrb fvextra upquote lineno catchfile xstring framed
+tcolorbox pgf pgfplots environ trimspaces tikzfill pdfcol tikz-cd
+algorithms algorithmicx algpseudocodex fifo-stack varwidth tabto-ltx totcount tikzmark
+
+# --- Bibliography and index ----------------------------------------------------
+biblatex biber logreq imakeidx upmendex
+
+# --- Document classes ----------------------------------------------------------
+exam beamer moloch pgfopts translator

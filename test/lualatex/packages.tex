@@ -1,0 +1,62 @@
+% The packages the LaTeX projects load, built with latexmk (latexmkrc): biber for the
+% bibliography, upmendex for the index, minted for code
+\documentclass{scrartcl}
+\usepackage[shorthands=off, swedish, main=english]{babel}
+\babelprovide[import, onchar=ids fonts]{georgian}
+\babelfont[georgian]{rm}{Noto Serif Georgian}
+\usepackage{fontspec}
+\usepackage{amsmath, amsthm, mathtools}
+\usepackage{unicode-math}
+\setmathfont{Fira Math}
+\usepackage{csquotes}
+\usepackage{geometry, microtype, xcolor, enumitem, caption, float, newfloat}
+\usepackage{etoolbox, xpatch, iftex, needspace, lettrine, ragged2e, emptypage}
+\usepackage{booktabs, multirow, tabularx, graphicx, varwidth, tabto, totcount}
+\usepackage{lua-ul, luacolor, metalogo, accsupp, fontawesome5, catchfile, xstring, framed, lineno, upquote}
+\usepackage{siunitx}
+\usepackage{tikz, tikz-cd, pgfplots}
+\usetikzlibrary{tikzmark}
+\pgfplotsset{compat=newest}
+\usepackage{minted}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable, theorems, minted}
+\usepackage{algorithm, algpseudocodex}
+\usepackage{authblk}
+\usepackage{scrlayer-scrpage}
+\usepackage[noautomatic]{imakeidx}
+\makeindex
+\usepackage[backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{hyperref, xurl}
+\usepackage{cleveref}
+\title{Packages}
+\author{A. Author}
+\affil{Somewhere}
+\begin{document}
+\maketitle
+\section{Text}\label{sec:text}
+English, \foreignlanguage{swedish}{svensk text}, ქართული ტექსტი. See \cref{sec:text},
+\textcite{knuth}\index{typesetting}, \enquote{quoted}, \qty{3}{\metre}, \faGithub,
+$\int_0^1 x^2\,dx$, \LuaLaTeX.
+\begin{tcolorbox}[enhanced, breakable]
+  A box.
+\end{tcolorbox}
+\begin{minted}{python}
+print("hello from minted")
+\end{minted}
+\begin{tikzpicture}
+  \begin{axis}
+    \addplot {x^2};
+  \end{axis}
+\end{tikzpicture}
+\begin{tikzcd}
+  A \arrow[r] & B
+\end{tikzcd}
+\begin{algorithm}
+  \begin{algorithmic}
+    \State $x \gets 1$
+  \end{algorithmic}
+\end{algorithm}
+\printbibliography
+\printindex
+\end{document}

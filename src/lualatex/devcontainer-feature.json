@@ -1,0 +1,40 @@
+{
+  "id": "lualatex",
+  "version": "1.0.0",
+  "name": "LuaLaTeX",
+  "description": "TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin and Georgian text.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/lualatex",
+  "options": {
+    "texliveVersion": {
+      "type": "string",
+      "default": "latest",
+      "proposals": [
+        "latest",
+        "2025",
+        "2024",
+        "2023"
+      ],
+      "description": "TeX Live release: latest (the current one) or a year from 2023 on, for that year's final, frozen release."
+    },
+    "packages": {
+      "type": "string",
+      "default": "",
+      "description": "More TeX Live packages to install, separated by spaces or commas."
+    }
+  },
+  "containerEnv": {
+    "PATH": "/opt/texlive/bin/linux:${PATH}",
+    "OSFONTDIR": "/usr/local/share/fonts//:/usr/share/fonts//"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "James-Yu.latex-workshop"
+      ],
+      "settings": {
+        "latex-workshop.latex.recipe.default": "latexmk (lualatex)",
+        "latex-workshop.formatting.latex": "tex-fmt"
+      }
+    }
+  }
+}

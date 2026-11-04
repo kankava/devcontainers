@@ -4,10 +4,11 @@ Prebuilt development container images and reusable [Dev Container Features](http
 
 ## What's available
 
-| Image `ghcr.io/kankava/devcontainer-images/…` | Built from                                  | Contents                                              |
-| --------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- |
-| [`base`](images/base-debian)                  | [Dockerfile](images/base-debian/Dockerfile) | Debian trixie, git, curl, sudo, user `dev` (UID 1000) |
-| `cpp`                                         | base + [cpp](src/cpp)                       | GCC, Clang, clangd, CMake, Ninja, gdb, lldb, valgrind |
+| Image `ghcr.io/kankava/devcontainer-images/…` | Built from                                  | Contents                                                                              |
+| --------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| [`base`](images/base-debian)                  | [Dockerfile](images/base-debian/Dockerfile) | Debian trixie, git, curl, sudo, user `dev` (UID 1000)                                 |
+| `cpp`                                         | base + [cpp](src/cpp)                       | GCC, Clang, clangd, CMake, Ninja, gdb, lldb, valgrind                                 |
+| `lualatex`                                    | base + [lualatex](src/lualatex)             | TeX Live with LuaLaTeX, latexmk, biber, minted, tex-fmt, fonts for Latin and Georgian |
 
 Every image is built for amd64 and arm64 (Apple Silicon Macs, ARM Linux). Docker pulls the right one for the machine.
 

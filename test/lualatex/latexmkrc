@@ -1,0 +1,5 @@
+# As the LaTeX projects configure latexmk
+$pdf_mode = 4;
+$lualatex = 'lualatex -interaction=nonstopmode -file-line-error -halt-on-error %O %S';
+$makeindex = 'upmendex %O -o %D %S';
+$bibtex_use = 2;

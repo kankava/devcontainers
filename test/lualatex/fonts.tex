@@ -1,0 +1,26 @@
+% Each font the feature installs, by the names documents use, and Georgian through babel
+\documentclass{article}
+\usepackage[shorthands=off, swedish, main=english]{babel}
+\babelprovide[import, onchar=ids fonts]{georgian}
+\usepackage{unicode-math}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{FiraGO}
+\setmonofont{JetBrains Mono}
+\setmathfont{TeX Gyre Pagella Math}
+\babelfont[georgian]{rm}{Noto Serif Georgian}
+\newfontfamily\georgiansans{Noto Sans Georgian}
+\newfontfamily\plexmono{IBM Plex Mono}
+\newfontfamily\firagolight{FiraGO Light}
+\begin{document}
+Pagella text and math: $\int_0^1 x^2\,dx = \frac{1}{3}$.
+
+Georgian in English text: გამარჯობა.
+
+\textsf{FiraGO sans} {\firagolight and light}
+
+\texttt{JetBrains Mono}
+
+{\georgiansans მსოფლიო}
+
+{\plexmono IBM Plex Mono}
+\end{document}

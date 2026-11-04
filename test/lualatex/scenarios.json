@@ -1,0 +1,11 @@
+{
+  "texlive_2025": {
+    "image": "debian:trixie",
+    "features": {
+      "lualatex": {
+        "texliveVersion": "2025",
+        "packages": "lipsum, dashrule"
+      }
+    }
+  }
+}
