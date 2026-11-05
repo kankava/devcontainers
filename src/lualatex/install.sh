@@ -90,31 +90,60 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     unzip \
     xz-utils
 
-# TeX Live from upstream rather than Debian's: the current release, tlmgr for more packages,
-# and a frozen year's release for projects that need one
-mkdir "${tmp}/install-tl"
-curl -fsSL --retry 3 "${repository}/install-tl-unx.tar.gz" | tar -xz --strip-components=1 -C "${tmp}/install-tl"
-"${tmp}/install-tl/install-tl" --profile="${feature_dir}/texlive.profile" --repository="${repository}"
-# One PATH entry for every architecture (x86_64-linux, aarch64-linux)
-ln -s "${arch}-linux" "${TEXDIR}/bin/linux"
-tlmgr option repository "${repository}"
-
 mapfile -t packages < <(sed -e 's/#.*//' "${feature_dir}/packages.txt" | tr -s ' \t' '\n' | grep -v '^$')
 read -ra extra <<< "${EXTRA_PACKAGES//,/ }"
-# tlmgr skips a package whose download fails and still exits 0, so install again, after a pause
-# for a mirror that's down, while a dry run still lists packages (dependencies included)
-for attempt in 1 2 3; do
-    tlmgr install "${packages[@]}" "${extra[@]}"
-    plan="$(tlmgr install --dry-run "${packages[@]}" "${extra[@]}")"
+
+# TeX Live from upstream rather than Debian's: the current release, tlmgr for more packages,
+# and a frozen year's release for projects that need one. Fails when the install is incomplete,
+# so it can start over, and exits for a package that doesn't exist. Called in a condition,
+# where set -e is off, so each step checks its own exit status
+install_texlive() {
+    local mirror="${repository}" tlpdb_checksum=tlpkg/texlive.tlpdb.sha512 plan missing status=0
+    # mirror.ctan.org sends each request to a mirror of its choice, and after an update some
+    # mirrors lag behind, which tlmgr refuses when they're older than the install. So an install
+    # uses one mirror, the one a first request ends up at; later tlmgr runs go through
+    # mirror.ctan.org again
+    if [[ "${TEXLIVE_VERSION}" == latest ]]; then
+        mirror="$(curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' "${repository}/${tlpdb_checksum}")" || return 1
+        if [[ "${mirror}" != *"/${tlpdb_checksum}" ]]; then
+            echo "Couldn't find a CTAN mirror through ${repository}: got ${mirror}" >&2
+            return 1
+        fi
+        mirror="${mirror%"/${tlpdb_checksum}"}"
+    fi
+    rm -rf "${tmp}/install-tl"
+    mkdir "${tmp}/install-tl"
+    curl -fsSL --retry 3 "${mirror}/install-tl-unx.tar.gz" | tar -xz --strip-components=1 -C "${tmp}/install-tl" || return 1
+    "${tmp}/install-tl/install-tl" --profile="${feature_dir}/texlive.profile" --repository="${mirror}" || return 1
+    # One PATH entry for every architecture (x86_64-linux, aarch64-linux)
+    ln -s "${arch}-linux" "${TEXDIR}/bin/linux" || return 1
+    tlmgr --repository "${mirror}" install "${packages[@]}" "${extra[@]}" || status=$?
+    # tlmgr skips a package whose download fails and still exits 0: a dry run lists the packages
+    # that are still missing, dependencies included
+    plan="$(tlmgr --repository "${mirror}" install --dry-run "${packages[@]}" "${extra[@]}" 2>&1)" || status=$?
+    if grep 'not present in repository' <<< "${plan}" >&2; then
+        exit 1
+    fi
     mapfile -t missing < <(sed -n 's/^\[[^]]*\] install: \([^ ]*\) .*/\1/p' <<< "${plan}")
-    (( ${#missing[@]} > 0 )) || break
-    echo "TeX Live packages not installed (attempt ${attempt} of 3): ${missing[*]}" >&2
-    (( attempt == 3 )) || sleep $(( attempt * 30 ))
+    if (( ${#missing[@]} > 0 )); then
+        echo "TeX Live packages not installed: ${missing[*]}" >&2
+        return 1
+    fi
+    return "${status}"
+}
+# A mirror that's down, or a download that fails, starts the install over after a pause, from
+# another mirror for latest
+for attempt in 1 2 3; do
+    install_texlive && break
+    if (( attempt == 3 )); then
+        echo "Couldn't install TeX Live in 3 attempts" >&2
+        exit 1
+    fi
+    echo "TeX Live install failed (attempt ${attempt} of 3), starting over" >&2
+    rm -rf "${TEXDIR}"
+    sleep $(( attempt * 30 ))
 done
-if (( ${#missing[@]} > 0 )); then
-    echo "Couldn't install these TeX Live packages: ${missing[*]}" >&2
-    exit 1
-fi
+tlmgr option repository "${repository}"
 
 # Only the LuaTeX formats are used: drop the pdfTeX and DVI ones, also for later tlmgr installs
 # (fmtutil exits with 1 even when it disabled the format)

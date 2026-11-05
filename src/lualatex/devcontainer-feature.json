@@ -1,6 +1,6 @@
 {
   "id": "lualatex",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "LuaLaTeX",
   "description": "TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin and Georgian text.",
   "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/lualatex",

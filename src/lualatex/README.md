@@ -36,6 +36,8 @@ TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin
 
 List them in the `packages` option, or try one in a running container with `tlmgr install <package>`. TeX Live belongs to a `texlive` group that the container user is in, so tlmgr works without sudo; what it installs is lost when the container is recreated. To find the package that provides a file: `tlmgr search --global --file <name>.sty`.
 
+tlmgr goes through mirror.ctan.org, which picks a mirror for each run. In the day or two after a TeX Live update, the one it picks can lag behind the image, and tlmgr refuses it ("Remote database ... seems to be older than the local installation"): run the command again for another mirror. Once CTAN has a newer tlmgr than the image's, tlmgr asks for that first ("tlmgr itself needs to be updated"): run `tlmgr update --self`, then the install.
+
 ## TeX Live versions
 
 `texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive: 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live.
