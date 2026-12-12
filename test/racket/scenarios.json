@@ -1,0 +1,12 @@
+{
+  "minimal": {
+    "image": "debian:trixie",
+    "features": {
+      "racket": {
+        "version": "latest",
+        "distribution": "minimal",
+        "packages": "threading-lib"
+      }
+    }
+  }
+}

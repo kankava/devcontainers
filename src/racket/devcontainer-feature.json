@@ -1,0 +1,47 @@
+{
+  "id": "racket",
+  "version": "1.0.0",
+  "name": "Racket",
+  "description": "Racket from the official installer, with racket-langserver, raco fmt, raco review and RackUnit, plus sicp, cover, rackcheck, r7rs, miniKanren and debug by default.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/racket",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "9.3",
+      "proposals": [
+        "latest",
+        "9.3"
+      ],
+      "description": "Racket version, e.g. 9.3, or latest for the current release."
+    },
+    "distribution": {
+      "type": "string",
+      "enum": [
+        "full",
+        "minimal"
+      ],
+      "default": "full",
+      "description": "full: the main distribution (teaching languages, Typed Racket, plot, math, …). minimal: the core only; add packages with raco pkg install."
+    },
+    "packages": {
+      "type": "string",
+      "default": "sicp cover-lib rackcheck-lib r7rs-lib faster-minikanren debug",
+      "description": "Packages from the Racket catalog to install for all users, separated by spaces or commas. Replaces the default list; empty installs none."
+    },
+    "gui": {
+      "type": "boolean",
+      "default": false,
+      "description": "Install GTK 3 and Xvfb, so racket/gui, Slideshow and 2htdp/universe run under xvfb-run (e.g. xvfb-run -a slideshow --pdf -o slides.pdf slides.rkt)."
+    }
+  },
+  "containerEnv": {
+    "PATH": "/opt/racket/bin:${PATH}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "evzen-wybitul.magic-racket"
+      ]
+    }
+  }
+}

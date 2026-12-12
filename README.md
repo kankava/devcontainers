@@ -4,11 +4,12 @@ Prebuilt development container images and reusable [Dev Container Features](http
 
 ## What's available
 
-| Image `ghcr.io/kankava/devcontainer-images/…` | Built from                                  | Contents                                                                              |
-| --------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- |
-| [`base`](images/base-debian)                  | [Dockerfile](images/base-debian/Dockerfile) | Debian trixie, git, curl, sudo, user `dev` (UID 1000)                                 |
-| `cpp`                                         | base + [cpp](src/cpp)                       | GCC, Clang, clangd, CMake, Ninja, gdb, lldb, valgrind                                 |
-| `lualatex`                                    | base + [lualatex](src/lualatex)             | TeX Live with LuaLaTeX, latexmk, biber, minted, tex-fmt, fonts for Latin and Georgian |
+| Image `ghcr.io/kankava/devcontainer-images/…` | Built from                                  | Contents                                                                                                                                                                                        |
+| --------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`base`](images/base-debian)                  | [Dockerfile](images/base-debian/Dockerfile) | Debian trixie, git, curl, sudo, user `dev` (UID 1000)                                                                                                                                           |
+| `cpp`                                         | base + [cpp](src/cpp)                       | GCC, Clang, clangd, CMake, Ninja, gdb, lldb, valgrind                                                                                                                                           |
+| `lualatex`                                    | base + [lualatex](src/lualatex)             | TeX Live with LuaLaTeX, latexmk, biber, minted, tex-fmt, fonts for Latin and Georgian                                                                                                           |
+| `racket`                                      | base + [racket](src/racket)                 | Racket (full distribution, incl. HtDP teaching languages and Typed Racket), racket-langserver, raco fmt, review and cover, sicp, rackcheck, r7rs, miniKanren, debug, GTK and Xvfb for Slideshow |
 
 Every image is built for amd64 and arm64 (Apple Silicon Macs, ARM Linux). Docker pulls the right one for the machine.
 

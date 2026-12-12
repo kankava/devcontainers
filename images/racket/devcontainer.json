@@ -1,0 +1,10 @@
+{
+  "name": "Racket",
+  "image": "ghcr.io/kankava/devcontainer-images/base:1.0.0-trixie",
+  // scripts/build.sh copies src/ into features/ next to this file before building
+  "features": {
+    "./features/racket": {
+      "gui": true
+    }
+  }
+}
