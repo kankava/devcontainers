@@ -80,7 +80,8 @@ scripts/bump.sh        bumps versions for a release
 scripts/inputs.sh      lists the files an image is built from, for the version checks
 scripts/image-info.sh  where an image is published, its variants, and the image it builds on
 scripts/docs.sh        regenerates the feature READMEs
-.githooks/             pre-commit hook that keeps the feature READMEs in sync
+scripts/markdown.sh    formats the Markdown (Prettier, which also lines up tables) and lints it (markdownlint)
+.githooks/             pre-commit hook that keeps the feature READMEs in sync and checks the Markdown
 ```
 
 ## Building locally
@@ -91,6 +92,7 @@ scripts/build.sh base-debian cpp # specific images
 scripts/test.sh cpp              # test built images, with their features' tests
 devcontainer features test --features cpp --base-image ghcr.io/kankava/devcontainer-images/base:latest
 scripts/docs.sh                  # after changing a feature's options or NOTES.md
+scripts/markdown.sh              # format and lint the Markdown; --check only reports
 ```
 
 Local builds are for the machine's own architecture, in each of the image's variants, tagged with its version and the variant (`1.0.0-trixie`), and for the default variant also `latest` and the bare version. `VARIANT=<variant>` builds or tests one variant only.
@@ -105,7 +107,7 @@ After cloning, enable the repository's git hooks once:
 git config core.hooksPath .githooks
 ```
 
-The pre-commit hook regenerates the feature READMEs when a commit changes a feature's `devcontainer-feature.json` or `NOTES.md`, and stops the commit if a README needs staging. It skips itself when the devcontainer CLI isn't installed; CI checks the READMEs either way.
+The pre-commit hook regenerates the feature READMEs when a commit changes a feature's `devcontainer-feature.json` or `NOTES.md`, and stops the commit if a README needs staging. It skips itself when the devcontainer CLI isn't installed; CI checks the READMEs either way. It also checks that the Markdown files a commit changes are formatted and lint-free (`scripts/markdown.sh --check`, which needs Node.js).
 
 ## Adding a language
 
@@ -118,7 +120,8 @@ The pre-commit hook regenerates the feature READMEs when a commit changes a feat
 
 GitHub Actions does the publishing, but the scripts run anywhere, so another CI system or registry works too.
 
-- **Features** (`.github/workflows/features.yml`): checks that the feature READMEs are up to date and tests every feature on push, then publishes to `ghcr.io/kankava/devcontainer-features/*` each feature whose `version` in `devcontainer-feature.json` isn't published yet. CI fails when a published feature's files change without a new version.
+- **Features** (`.github/workflows/features.yml`): tests every feature on push (but not for changes to Markdown only), then publishes to `ghcr.io/kankava/devcontainer-features/*` each feature whose `version` in `devcontainer-feature.json` isn't published yet. CI fails when a published feature's files change without a new version.
+- **Markdown** (`.github/workflows/markdown.yml`): checks that the feature READMEs are up to date (`scripts/docs.sh`) and that every Markdown file is formatted and lint-free (`scripts/markdown.sh --check`).
 - **Images** (`.github/workflows/images.yml`): on a push to `main`, publishes every image whose version in `image.json` isn't published yet, with the tags from [Using an image](#using-an-image). Each variant builds natively on each architecture's runner (`ubuntu-latest`, `ubuntu-24.04-arm`), where the image's tests run before it's pushed as `build-<variant>-<arch>`. Then [build-image.yml](.github/workflows/build-image.yml) combines the architectures into the published tags and creates a GitHub release, tagged `image_<name>_<version>` in git, with the commits since the previous version. `<name>` is the image's folder, so base's releases are `base-debian <version>`. Images built on other images come after them: the base images first, then the images on base, then the images on those. The architectures per image are set in the workflow's `prepare` job. Running the workflow by hand publishes whatever a failed run left unpublished.
 
 Features are tested on both architectures too. GitHub's ARM runners are free for public repositories; a private one needs paid larger runners.

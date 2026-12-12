@@ -1,0 +1,3 @@
+# Prettier settings, for scripts/markdown.sh and editors with a Prettier integration.
+# Code blocks in Markdown stay as written (e.g. the 4-space JSON examples in feature READMEs)
+embeddedLanguageFormatting: "off"

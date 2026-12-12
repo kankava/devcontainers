@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Regenerate src/<feature>/README.md from devcontainer-feature.json and NOTES.md.
+# Regenerate src/<feature>/README.md from devcontainer-feature.json and NOTES.md, formatted by
+# scripts/markdown.sh.
 #
 # Environment:
 #   DEVCONTAINER  CLI command (default: devcontainer), e.g. "npx -y @devcontainers/cli"
@@ -14,3 +15,7 @@ cd "$(dirname "$0")/.."
     --namespace kankava/devcontainer-features \
     --github-owner kankava \
     --github-repo devcontainers
+
+# The CLI's tables come out unaligned, with doubled blank lines: Prettier tidies both, then
+# markdownlint checks the result
+scripts/markdown.sh src/*/README.md

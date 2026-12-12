@@ -1,4 +1,3 @@
-
 # LuaLaTeX (lualatex)
 
 TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin and Georgian text.
@@ -13,10 +12,10 @@ TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin
 
 ## Options
 
-| Options Id | Description | Type | Default Value |
-|-----|-----|-----|-----|
-| texliveVersion | TeX Live release: latest (the current one) or a year from 2023 on, for that year's final, frozen release. | string | latest |
-| packages | More TeX Live packages to install, separated by spaces or commas. | string | - |
+| Options Id     | Description                                                                                               | Type   | Default Value |
+| -------------- | --------------------------------------------------------------------------------------------------------- | ------ | ------------- |
+| texliveVersion | TeX Live release: latest (the current one) or a year from 2023 on, for that year's final, frozen release. | string | latest        |
+| packages       | More TeX Live packages to install, separated by spaces or commas.                                         | string | -             |
 
 ## Customizations
 
@@ -60,7 +59,6 @@ The feature installs LaTeX Workshop and makes `latexmk (lualatex)` its default r
 
 pdfLaTeX and XeLaTeX, TeX Live's documentation (`texdoc`), latexindent (tex-fmt formats instead), and spell checkers, which are for each project to choose.
 
-
 ---
 
-_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/kankava/devcontainers/blob/main/src/lualatex/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
+_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/kankava/devcontainers/blob/main/src/lualatex/devcontainer-feature.json). Add additional notes to a `NOTES.md`._

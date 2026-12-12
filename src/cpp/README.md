@@ -1,4 +1,3 @@
-
 # C and C++ (cpp)
 
 GCC and Clang with clangd, clang-format, clang-tidy, CMake, Ninja, gdb, lldb and valgrind.
@@ -10,8 +9,6 @@ GCC and Clang with clangd, clang-format, clang-tidy, CMake, Ninja, gdb, lldb and
     "ghcr.io/kankava/devcontainer-features/cpp:1": {}
 }
 ```
-
-
 
 ## Customizations
 
@@ -44,7 +41,6 @@ Devcontainer tools apply these from the image metadata. With plain `docker run`,
 
 The feature installs the open-source clangd and CodeLLDB extensions rather than Microsoft's C/C++ extension. Other editors use the same clangd and debuggers from the image.
 
-
 ---
 
-_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/kankava/devcontainers/blob/main/src/cpp/devcontainer-feature.json).  Add additional notes to a `NOTES.md`._
+_Note: This file was auto-generated from the [devcontainer-feature.json](https://github.com/kankava/devcontainers/blob/main/src/cpp/devcontainer-feature.json). Add additional notes to a `NOTES.md`._
