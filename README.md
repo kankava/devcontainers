@@ -61,6 +61,12 @@ Tags decide which updates a project gets:
 
 Each version is built and published once. Debian's security updates come as new patch versions (`1.0.1`, `1.0.2`, …). Tags the images have moved past stay as they were: an older version's (such as `1.0` once `1.1` is out), and `trixie` and `debian13` once the images move to Debian 14. The [releases](https://github.com/kankava/devcontainers/releases) list what changed in each version.
 
+Published versions come with a signed build provenance attestation ([GitHub's artifact attestations](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds)), which ties the image to the commit and workflow run that built it. The first few came before it and have none: base 1.0.0, cpp 1.0.0, lualatex 1.0.2 and racket 1.0.0. To check an image:
+
+```sh
+gh attestation verify oci://ghcr.io/kankava/devcontainer-images/<image>:<version> --repo kankava/devcontainers
+```
+
 ## Variants
 
 `base` is built in variants, each on a different tag of Debian's image and named at the end of its tags. There's one so far, `trixie`, built on `debian:trixie`, with the tags above: as the default variant, it also gets `latest` and the bare version (`1`, `1.0`, `1.0.0`).
@@ -122,7 +128,7 @@ GitHub Actions does the publishing, but the scripts run anywhere, so another CI 
 
 - **Features** (`.github/workflows/features.yml`): tests every feature on push (but not for changes to Markdown only), then publishes to `ghcr.io/kankava/devcontainer-features/*` each feature whose `version` in `devcontainer-feature.json` isn't published yet. CI fails when a published feature's files change without a new version.
 - **Markdown** (`.github/workflows/markdown.yml`): checks that the feature READMEs are up to date (`scripts/docs.sh`) and that every Markdown file is formatted and lint-free (`scripts/markdown.sh --check`).
-- **Images** (`.github/workflows/images.yml`): on a push to `main`, publishes every image whose version in `image.json` isn't published yet, with the tags from [Using an image](#using-an-image). Each variant builds natively on each architecture's runner (`ubuntu-latest`, `ubuntu-24.04-arm`), where the image's tests run before it's pushed as `build-<variant>-<arch>`. Then [build-image.yml](.github/workflows/build-image.yml) combines the architectures into the published tags and creates a GitHub release, tagged `image_<name>_<version>` in git, with the commits since the previous version. `<name>` is the image's folder, so base's releases are `base-debian <version>`. Images built on other images come after them: the base images first, then the images on base, then the images on those. The architectures per image are set in the workflow's `prepare` job. Running the workflow by hand publishes whatever a failed run left unpublished.
+- **Images** (`.github/workflows/images.yml`): on a push to `main`, publishes every image whose version in `image.json` isn't published yet, with the tags from [Using an image](#using-an-image). Each variant builds natively on each architecture's runner (`ubuntu-latest`, `ubuntu-24.04-arm`), where the image's tests run before it's pushed as `build-<variant>-<arch>`. Then [build-image.yml](.github/workflows/build-image.yml) combines the architectures into the published tags, attests their build provenance (signed, and kept by GitHub rather than in the registry) and creates a GitHub release, tagged `image_<name>_<version>` in git, with the commits since the previous version. `<name>` is the image's folder, so base's releases are `base-debian <version>`. Images built on other images come after them: the base images first, then the images on base, then the images on those. The architectures per image are set in the workflow's `prepare` job. Running the workflow by hand publishes whatever a failed run left unpublished.
 
 Features are tested on both architectures too. GitHub's ARM runners are free for public repositories; a private one needs paid larger runners.
 

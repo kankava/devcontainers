@@ -25,6 +25,11 @@ if [[ -z "${BUILDX_BUILDER:-}" ]] && command -v docker > /dev/null; then
     export BUILDX_BUILDER="$(docker context show)"
 fi
 
+# No BuildKit provenance attestation: it's unsigned, and pushed it shows up as an extra
+# "unknown/unknown" entry in the image index. CI attests the published images instead, signed
+# (build-image.yml)
+export BUILDX_NO_DEFAULT_ATTESTATIONS=1
+
 push=false
 if [[ "${1:-}" == --push ]]; then
     push=true

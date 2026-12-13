@@ -70,6 +70,8 @@ jobs:
     permissions:
       contents: write # the release and its git tag
       packages: write
+      id-token: write # to sign the build provenance attestations
+      attestations: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -95,7 +97,16 @@ jobs:
               done
               docker buildx imagetools create "${args[@]}" "${sources[@]}"
               docker buildx imagetools inspect "${IMAGE}:${VERSION}-${variant}"
+              # The variant's index, which every one of its tags points to, for the attestation
+              digest="$(docker buildx imagetools inspect "${IMAGE}:${VERSION}-${variant}" --format '{{json .Manifest}}' | jq -r .digest)"
+              echo "${digest#sha256:}  ${IMAGE}" >> "${RUNNER_TEMP}/subjects.txt"
           done
+      # Signed SLSA build provenance for each published index (gh attestation verify), kept by
+      # GitHub rather than pushed to the registry, which would add an entry to the package
+      - name: Attest the build provenance
+        uses: actions/attest@v4
+        with:
+          subject-checksums: ${{ runner.temp }}/subjects.txt
       # The release's git tag, image_<name>_<version>, marks the commit that published this
       # version, which images.yml compares with to check for changes without a version bump
       - name: Create the release

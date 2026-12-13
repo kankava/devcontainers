@@ -158,6 +158,8 @@ jobs:
     permissions:
       contents: write # a release, with its git tag, for each published version
       packages: write
+      id-token: write # build provenance attestations
+      attestations: write
     strategy:
       fail-fast: false
       matrix:
@@ -181,6 +183,8 @@ jobs:
     permissions:
       contents: write # a release, with its git tag, for each published version
       packages: write
+      id-token: write # build provenance attestations
+      attestations: write
     strategy:
       fail-fast: false
       matrix:
@@ -204,6 +208,8 @@ jobs:
     permissions:
       contents: write # a release, with its git tag, for each published version
       packages: write
+      id-token: write # build provenance attestations
+      attestations: write
     strategy:
       fail-fast: false
       matrix:
