@@ -1,0 +1,62 @@
+{
+  "id": "haskell",
+  "version": "1.0.0",
+  "name": "Haskell",
+  "description": "GHC, Cabal, Stack and HLS via GHCup, plus hlint, ormolu and hspec-discover.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/haskell",
+  "options": {
+    "ghcVersion": {
+      "type": "string",
+      "default": "9.10.3",
+      "description": "GHC version to install and set as default."
+    },
+    "cabalVersion": {
+      "type": "string",
+      "default": "3.16.1.0",
+      "description": "Cabal version."
+    },
+    "stackVersion": {
+      "type": "string",
+      "default": "3.11.1",
+      "description": "Stack version."
+    },
+    "hlsVersion": {
+      "type": "string",
+      "default": "2.14.0.0",
+      "description": "Haskell Language Server version. Must support the chosen GHC version."
+    },
+    "hlintVersion": {
+      "type": "string",
+      "default": "3.10",
+      "description": "hlint version."
+    },
+    "ormoluVersion": {
+      "type": "string",
+      "default": "0.9.0.0",
+      "description": "ormolu version."
+    },
+    "installHspecDiscover": {
+      "type": "boolean",
+      "default": true,
+      "description": "Install hspec-discover, which HLS needs to load hspec test suites."
+    }
+  },
+  "containerEnv": {
+    "GHCUP_INSTALL_BASE_PREFIX": "/opt",
+    "PATH": "/opt/.ghcup/bin:${PATH}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "haskell.haskell"
+      ],
+      "settings": {
+        "haskell.manageHLS": "PATH",
+        "haskell.plugin.ormolu.config.external": true
+      }
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
