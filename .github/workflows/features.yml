@@ -1,15 +1,25 @@
 name: Features
 
-# Docs (README.md, NOTES.md) don't change what's tested or published; the Markdown workflow checks them
+# Docs (README.md, NOTES.md) don't change what's tested or published; the Markdown workflow checks them.
+# The tests build base with scripts/build.sh and scripts/image-info.sh
 on:
   push:
     branches: [main]
-    paths: ["src/**", "!src/*/*.md", "test/**", "images/base-debian/**", "!images/base-debian/*.md", ".github/workflows/features.yml"]
+    paths: ["src/**", "!src/*/*.md", "test/**", "images/base-debian/**", "!images/base-debian/*.md", "scripts/build.sh", "scripts/image-info.sh", ".github/workflows/features.yml"]
   pull_request:
-    paths: ["src/**", "!src/*/*.md", "test/**", "images/base-debian/**", "!images/base-debian/*.md", ".github/workflows/features.yml"]
+    paths: ["src/**", "!src/*/*.md", "test/**", "images/base-debian/**", "!images/base-debian/*.md", "scripts/build.sh", "scripts/image-info.sh", ".github/workflows/features.yml"]
+  # Every feature once a month, without publishing: catches breakage upstream (GHCup, CTAN,
+  # Racket's downloads, ...) in features no push has tested since
+  schedule:
+    - cron: "23 4 1 * *"
   workflow_dispatch:
 
 jobs:
+  # The features to test: those whose files (src/<feature>/ but not its docs, test/<feature>/) a
+  # push or pull request changes, and every one when it changes a file they share (base, the
+  # scripts that build it, this workflow). Also any feature whose version isn't published yet, e.g.
+  # after a failed run, so publish never releases a version this run didn't test. Scheduled and
+  # manual runs test every feature
   list:
     runs-on: ubuntu-latest
     permissions:
@@ -18,8 +28,66 @@ jobs:
       features: ${{ steps.list.outputs.features }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # for the push's previous commit and the tags of published versions
       - id: list
-        run: echo "features=$(find src -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          mapfile -t features < <(find src -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+          range=
+          case "${EVENT}" in
+              # A pull request's commit is the merge it would make: what it changes is the diff from
+              # its first parent, the base branch
+              pull_request) range=HEAD^1..HEAD ;;
+              push)
+                  if git merge-base --is-ancestor "${BEFORE}" HEAD 2> /dev/null; then
+                      range="${BEFORE}..HEAD"
+                  else
+                      # The previous commit is all zeros, isn't fetched or isn't an ancestor
+                      reason="nothing to compare with (a new branch or a force push)"
+                  fi
+                  ;;
+              *) reason="a ${EVENT} run" ;;
+          esac
+
+          test=()
+          if [[ -z "${range}" ]]; then
+              echo "Testing every feature: ${reason}"
+              test=("${features[@]}")
+          else
+              while IFS= read -r path; do
+                  case "${path}" in
+                      src/*/* | test/*/*)
+                          feature="$(cut -d/ -f2 <<< "${path}")"
+                          # Not when the feature was removed
+                          if [[ -d "src/${feature}" ]]; then
+                              echo "${feature}: ${path} changed"
+                              test+=("${feature}")
+                          fi
+                          ;;
+                      *)
+                          echo "Testing every feature: ${path} changed"
+                          test=("${features[@]}")
+                          break
+                          ;;
+                  esac
+              done < <(git diff --name-only "${range}" -- src test images/base-debian scripts/build.sh scripts/image-info.sh \
+                  .github/workflows/features.yml ':(exclude)src/*/*.md' ':(exclude)images/base-debian/*.md')
+          fi
+
+          for feature in "${features[@]}"; do
+              version="$(jq -r .version "src/${feature}/devcontainer-feature.json")"
+              if ! git rev-parse -q --verify "refs/tags/feature_${feature}_${version}" > /dev/null; then
+                  echo "${feature}: ${version} isn't published yet"
+                  test+=("${feature}")
+              fi
+          done
+
+          list="$(printf '%s\n' "${test[@]}" | sort -u | jq -Rnc '[inputs | select(length > 0)]')"
+          echo "To test: ${list}"
+          echo "features=${list}" >> "$GITHUB_OUTPUT"
 
   # A feature only republishes when its version changes, while images are built from src/
   # directly: a change without a version bump would reach the images but not the feature
@@ -49,6 +117,9 @@ jobs:
   # One job per feature, base image and architecture, so large features each get a fresh disk
   test:
     needs: list
+    # Skipped when no feature needs testing, since an empty matrix is an error. Publish is skipped
+    # then too, and has nothing to do: every unpublished version is on the list
+    if: needs.list.outputs.features != '[]'
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -75,7 +146,7 @@ jobs:
 
   publish:
     needs: [versions, test]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write # the action tags the repo with each published feature version
