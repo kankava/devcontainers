@@ -17,7 +17,7 @@ concurrency:
 jobs:
   # Checks the image versions, works out the tags and lists the versions to publish
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     outputs:
@@ -25,7 +25,7 @@ jobs:
       images: ${{ steps.prepare.outputs.images }}
       chained: ${{ steps.prepare.outputs.chained }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # for the git tags of published versions
       - id: prepare

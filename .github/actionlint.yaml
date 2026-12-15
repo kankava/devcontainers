@@ -1,0 +1,6 @@
+# actionlint checks runs-on against the GitHub-hosted runner labels it knows, and 1.7.12's list
+# predates these (GitHub's runner-images README lists both)
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
+    - ubuntu-26.04-arm

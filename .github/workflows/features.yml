@@ -21,13 +21,13 @@ jobs:
   # after a failed run, so publish never releases a version this run didn't test. Scheduled and
   # manual runs test every feature
   list:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     outputs:
       features: ${{ steps.list.outputs.features }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # for the push's previous commit and the tags of published versions
       - id: list
@@ -92,11 +92,11 @@ jobs:
   # A feature only republishes when its version changes, while images are built from src/
   # directly: a change without a version bump would reach the images but not the feature
   versions:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # for the tags of published versions, e.g. feature_cpp_1.0.0
       - name: Changed features have a new version
@@ -120,7 +120,7 @@ jobs:
     # Skipped when no feature needs testing, since an empty matrix is an error. Publish is skipped
     # then too, and has nothing to do: every unpublished version is on the list
     if: needs.list.outputs.features != '[]'
-    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
     permissions:
       contents: read
     strategy:
@@ -133,8 +133,8 @@ jobs:
           - debian:trixie
         arch: [amd64, arm64]
     steps:
-      - uses: actions/checkout@v7
-      - run: npm install -g @devcontainers/cli
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm install -g @devcontainers/cli@0.92.0
       # Build base from this commit rather than pulling it, so tests don't depend on the Images workflow.
       # Only its default variant, which base:latest is
       - if: startsWith(matrix.base-image, 'ghcr.io/kankava/')
@@ -147,13 +147,13 @@ jobs:
   publish:
     needs: [versions, test]
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: write # the action tags the repo with each published feature version
       packages: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: devcontainers/action@v1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: devcontainers/action@bef2cf2d1a019b00b45e184f83035e01bd1972f3 # v1.4.4
         with:
           publish-features: "true"
           base-path-to-features: ./src

@@ -10,12 +10,12 @@ on:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
-      - run: npm install -g @devcontainers/cli
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm install -g @devcontainers/cli@0.92.0
       - name: Feature READMEs match devcontainer-feature.json and NOTES.md
         run: |
           scripts/docs.sh

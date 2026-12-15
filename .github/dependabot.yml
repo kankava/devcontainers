@@ -1,4 +1,5 @@
-# Opens a pull request when an action used by the workflows has a new version
+# Opens a pull request when an action used by the workflows has a new version. The workflows pin
+# actions to a commit, with the version in a comment: Dependabot updates both
 version: 2
 updates:
   - package-ecosystem: github-actions
