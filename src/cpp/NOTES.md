@@ -43,7 +43,7 @@ Devcontainer tools apply these from the image metadata. With plain `docker run`,
 
 clangd, clang-format and clang-tidy are on `PATH`, so any editor's language server client finds them. clangd follows the project's `.clang-format` and `.clang-tidy`.
 
-Editors debug through the Debug Adapter Protocol: gdb has an adapter built in (`gdb -i dap`), and lldb's is installed as `lldb-dap-19`, named after its LLVM version, so set that name where the editor expects `lldb-dap`.
+Editors debug through the Debug Adapter Protocol: gdb has an adapter built in (`gdb -i dap`), and lldb's is `lldb-dap`, the name editors expect (Debian names it after its LLVM version, `lldb-dap-19`, and the feature adds the plain name).
 
 In VS Code, the feature installs the open-source clangd and CodeLLDB extensions rather than Microsoft's C/C++ extension. CodeLLDB brings its own lldb.
 

@@ -8,6 +8,7 @@ for tool in gcc g++ clang clang++ clangd clang-format clang-tidy ld.lld gdb lldb
     check "${tool}" "${tool}" --version
 done
 check "man pages" man -w 3 printf
+check "lldb-dap" bash -c 'lldb-dap --help | grep -qi "usage"'
 
 cd "$(mktemp -d)"
 cat > hello.c << 'EOF'

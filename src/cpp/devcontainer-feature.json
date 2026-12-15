@@ -1,6 +1,6 @@
 {
   "id": "cpp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "C and C++",
   "description": "GCC and Clang with clangd, clang-format, clang-tidy, CMake, Ninja, gdb, lldb and valgrind.",
   "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/cpp",
