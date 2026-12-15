@@ -42,6 +42,8 @@ check "index" bash -c 'grep -q typesetting packages.ind && grep -q "Index.*types
 check "cleveref" grep -q "See section 1" packages.txt
 
 check "beamer with moloch" bash -c 'latexmk slides.tex > slides-latexmk.txt 2>&1 && pdftotext slides.pdf - | grep -q "Hello from beamer"'
+# Without a latexmkrc of its own (the system one in /etc/latexmkrc, from the feature)
+check "plain latexmk uses LuaLaTeX" bash -c 'mkdir plain && cd plain && printf "\\\\documentclass{article}\\\\begin{document}Hello\\\\end{document}\\n" > plain.tex && latexmk -interaction=nonstopmode plain.tex > latexmk.txt 2>&1 && pdfinfo plain.pdf | grep -q "^Producer:.*LuaTeX"'
 for class in article report book scrartcl scrreprt scrbook exam; do
     check "class ${class}" bash -c "printf '\\\\documentclass{${class}}\\\\begin{document}Hello\\\\end{document}\\n' > class-${class}.tex && lualatex -interaction=nonstopmode -halt-on-error class-${class}.tex > /dev/null"
 done

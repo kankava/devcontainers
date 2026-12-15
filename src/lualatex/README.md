@@ -33,7 +33,7 @@ TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin
 
 ## Versions
 
-`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive: 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live.
+`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive: 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live. With `latest`, every new image version, a patch release too, brings TeX Live's package updates as of its build, which can change how documents come out: pin the exact version for documents that must not change.
 
 TeX Live releases a new year each spring. After that, tlmgr in an install of the year before refuses the current repository ("Local TeX Live (2026) is older than remote repository (2027)"). Point it at its own year's final release, e.g. `tlmgr option repository https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2026/tlnet-final`, or move to a newer image.
 
@@ -53,9 +53,9 @@ Add the project's font folder to `OSFONTDIR`, e.g. in `remoteEnv` or with latexm
 
 ## Editors
 
-Build with `latexmk -lualatex`, in a terminal or from any editor: plain `latexmk` runs pdfLaTeX, which isn't installed. A project's `latexmkrc` can make LuaLaTeX its default with `$pdf_mode = 4;`. tex-fmt formats `.tex` files (`tex-fmt file.tex`).
+Build with `latexmk`, in a terminal or from any editor: a system-wide `/etc/latexmkrc` makes LuaLaTeX its default (`$pdf_mode = 4;`), since pdfLaTeX, latexmk's usual default, isn't installed. A project's or your own `latexmkrc` is read after it and can change that. tex-fmt formats `.tex` files (`tex-fmt file.tex`).
 
-In VS Code, the feature installs LaTeX Workshop and makes `latexmk (lualatex)` its default recipe and tex-fmt its formatter. A project's own `.vscode/settings.json` takes precedence.
+In VS Code, the feature installs LaTeX Workshop, with two recipes, `latexmk (lualatex)` and `latexmk (latexmkrc)` (latexmk with only the rc files' settings), and tex-fmt as its formatter. No default recipe is named, so LaTeX Workshop builds with the first one in the list. A project that defines its own `latex-workshop.latex.recipes` in `.vscode/settings.json` replaces the list, and its own first recipe is used.
 
 ## Not included
 

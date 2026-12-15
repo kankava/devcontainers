@@ -206,6 +206,14 @@ for font in "Noto Serif Georgian" "Noto Sans Georgian" FiraGO "TeX Gyre Pagella"
     luaotfload-tool --find="${font}" > /dev/null
 done
 
+# latexmk builds with pdfLaTeX unless told otherwise, and only LuaLaTeX is installed: make it
+# the default for plain `latexmk`. latexmk reads this system file first, so a project's or the
+# user's latexmkrc can still change it
+cat > /etc/latexmkrc << 'EOF'
+# From the lualatex feature: LuaLaTeX is the only engine installed
+$pdf_mode = 4;
+EOF
+
 # TeX Live is owned by a group, so the remote user can run tlmgr install without sudo, and
 # luaotfload can update its database when a project brings fonts, also after the container
 # remaps the user's UID

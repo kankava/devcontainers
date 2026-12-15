@@ -1,6 +1,6 @@
 {
   "id": "lualatex",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "name": "LuaLaTeX",
   "description": "TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin and Georgian text.",
   "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/lualatex",
@@ -32,7 +32,20 @@
         "James-Yu.latex-workshop"
       ],
       "settings": {
-        "latex-workshop.latex.recipe.default": "latexmk (lualatex)",
+        "latex-workshop.latex.recipes": [
+          {
+            "name": "latexmk (lualatex)",
+            "tools": [
+              "lualatexmk"
+            ]
+          },
+          {
+            "name": "latexmk (latexmkrc)",
+            "tools": [
+              "latexmk_rconly"
+            ]
+          }
+        ],
         "latex-workshop.formatting.latex": "tex-fmt"
       }
     }
