@@ -74,6 +74,14 @@ fetch() { # <file> <url> <sha256>
     echo "$3  ${tmp}/$1" | sha256sum -c --quiet -
 }
 
+# Now and then a mirror stops sending partway through a file, and curl waits until the server
+# gives up, ~17 minutes each time. Every curl run of the install reads this config file, TeX
+# Live's too (install-tl and tlmgr download with curl, as there's no perl LWP): a transfer
+# slower than 1 KB/s for 30 seconds fails, and its --retry starts it again
+mkdir "${tmp}/curl"
+printf '%s\n' 'speed-limit = 1024' 'speed-time = 30' > "${tmp}/curl/.curlrc"
+export CURL_HOME="${tmp}/curl"
+
 # - perl: TeX Live's installer, tlmgr, latexmk, texcount; python3: minted
 # - make, for projects' Makefiles; poppler-utils: pdftotext, pdffonts, pdftoppm
 # - DejaVu: fallback fonts with a wide coverage of symbols

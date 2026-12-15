@@ -42,4 +42,4 @@ In VS Code, the feature installs LaTeX Workshop, with two recipes, `latexmk (lua
 
 ## Requirements
 
-A Debian 13 (trixie) image, amd64 or arm64; tested on `debian:trixie` and the `base` image. Other Debian-based images may work, but aren't tested. The install downloads TeX Live from CTAN and starts over, up to three times, when a download fails (from another mirror, for `latest`).
+A Debian 13 (trixie) image, amd64 or arm64; tested on `debian:trixie` and the `base` image. Other Debian-based images may work, but aren't tested. The install downloads TeX Live from CTAN. A download that stalls for 30 seconds is retried, and when one still fails, the install starts over, up to three times (from another mirror, for `latest`).
