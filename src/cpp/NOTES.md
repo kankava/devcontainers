@@ -1,6 +1,27 @@
 ## What's installed
 
-Debian's default versions: GCC, Clang/LLVM (with clangd, clang-format, clang-tidy, lld, lldb and the sanitizer runtimes), CMake, Ninja, Make, pkg-config, ccache, bear, gdb, valgrind, and the C library and system call man pages (`man 3 printf`).
+Debian's packages, in the versions of its current release (Debian 13):
+
+- GCC 14 (`build-essential`) and Clang 19, with lld (a faster linker) and Clang's sanitizer runtimes
+- clangd (language server), clang-format and clang-tidy
+- CMake 3.31, Ninja, Make, pkg-config, ccache, and bear (writes `compile_commands.json` for Make projects)
+- gdb 16, lldb 19 and valgrind
+- the C library and system call man pages (`man 3 printf`), and `man` to read them
+
+## Versions
+
+There's no version option: the feature installs Debian's own packages, one default version of each per Debian release. An image's patch releases bring Debian's fixes and security updates; newer default compilers come with the next Debian release, in a new major version of the image.
+
+Debian also packages other versions, which install next to the defaults. After `sudo apt-get update`, `apt-cache pkgnames | grep -Ex '(gcc|clang)-[0-9]+'` lists them (on Debian 13: GCC 12 to 14, and Clang 17, 18, 19 and 22). Install one, e.g. `sudo apt-get install clang-22`, and pick it per build: `CC=clang-22 CXX=clang++-22`, or `-DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22` for CMake. Like any package installed in a running container, it's gone when the container is recreated: see [Libraries](#libraries).
+
+## Libraries
+
+Debian packages most C and C++ libraries, e.g. `sudo apt-get update && sudo apt-get install libfmt-dev`; pkg-config and CMake's `find_package` find them. A package installed in a running container is lost when the container is recreated, so install what a project needs when the container is built:
+
+- in `postCreateCommand`: `"postCreateCommand": "sudo apt-get update && sudo apt-get install -y libfmt-dev"`
+- or in the project's own Dockerfile, `FROM` this image, used through `build.dockerfile` in `devcontainer.json`
+
+CMake's `FetchContent` works as usual, for libraries built from source with the project.
 
 ## clangd and compile_commands.json
 
@@ -18,6 +39,21 @@ The feature adds two container settings:
 
 Devcontainer tools apply these from the image metadata. With plain `docker run`, pass `--security-opt seccomp=unconfined --cap-add SYS_PTRACE` yourself.
 
-## VS Code
+## Editors
 
-The feature installs the open-source clangd and CodeLLDB extensions rather than Microsoft's C/C++ extension. Other editors use the same clangd and debuggers from the image.
+clangd, clang-format and clang-tidy are on `PATH`, so any editor's language server client finds them. clangd follows the project's `.clang-format` and `.clang-tidy`.
+
+Editors debug through the Debug Adapter Protocol: gdb has an adapter built in (`gdb -i dap`), and lldb's is installed as `lldb-dap-19`, named after its LLVM version, so set that name where the editor expects `lldb-dap`.
+
+In VS Code, the feature installs the open-source clangd and CodeLLDB extensions rather than Microsoft's C/C++ extension. CodeLLDB brings its own lldb.
+
+## Not included
+
+- package managers (vcpkg, Conan): use Debian's packages or CMake's `FetchContent`, see [Libraries](#libraries)
+- compilers newer than Debian's, and cross-compilers
+- analyzers other than clang-tidy, such as cppcheck and include-what-you-use (`sudo apt-get install cppcheck iwyu`)
+- Microsoft's C/C++ extension for VS Code
+
+## Requirements
+
+A Debian 13 (trixie) image, amd64 or arm64; tested on `debian:trixie` and the `base` image. Other Debian-based images may work, but aren't tested.

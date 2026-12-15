@@ -2,6 +2,21 @@
 
 Debian with the tools every other image needs and a non-root user, built from this folder's [Dockerfile](Dockerfile). All the other images are built on it, and it also works on its own for projects that add their languages as features. It's published as `ghcr.io/kankava/devcontainer-images/base`; the main README has its [tags](../../README.md#using-an-image) and [variants](../../README.md#variants).
 
+## Using it
+
+On its own, with a feature for each language the project needs:
+
+```jsonc
+{
+  "image": "ghcr.io/kankava/devcontainer-images/base:1",
+  "features": {
+    "ghcr.io/kankava/devcontainer-features/cpp:1": {}
+  }
+}
+```
+
+The features install when the container is first created, and again whenever its image is rebuilt. The language images (`cpp`, `haskell`, …) come with theirs already installed.
+
 ## What's installed
 
 | Package                     | For                                                           |
@@ -16,7 +31,9 @@ Debian with the tools every other image needs and a non-root user, built from th
 | bash-completion             | tab completion for git and other commands                     |
 | sudo                        | installing more with `sudo apt-get install`                   |
 
-Each version is built once, with Debian's updates as of that day, also for the packages that come with Debian's image. Later updates come as new patch versions (see [Releasing](../../README.md#releasing)).
+## Versions
+
+Each version is built once, with Debian's updates as of that day, also for the packages that come with Debian's image. Later updates come as new patch versions (see [Releasing](../../README.md#releasing)); moving to Debian 14 will be a new major version. A project that pins an exact version, such as `base:1.0.0`, keeps the same packages.
 
 ## The user
 

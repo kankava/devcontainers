@@ -1,6 +1,6 @@
 ## What's installed
 
-- Racket from the official installers, in `/opt/racket`: the version in `version`, or with `latest`, the current release when the container is built. The `full` distribution (the default) includes Typed Racket, the [other languages](#languages) below, Scribble, Slideshow, the web server, plot, math and the rest of the main distribution; `minimal` is the core only.
+- Racket from the official installers, in `/opt/racket`. The `full` distribution (the default) includes Typed Racket, the [other languages](#languages) below, Scribble, Slideshow, the web server, plot, math and the rest of the main distribution; `minimal` is the core only.
 - [racket-langserver](https://github.com/jeapostrophe/racket-langserver), [fmt](https://github.com/sorawee/fmt) (`raco fmt`) and [review](https://github.com/Bogdanp/racket-review) (`raco review`, a linter) and RackUnit (`raco test`), installed for all users. On `minimal`, also Typed Racket's core (`typed-racket-lib`), which review needs.
 - the packages in the `packages` option, also for all users. By default:
   - [sicp](https://docs.racket-lang.org/sicp-manual/): `#lang sicp` and the picture language (`sicp-pict`), for working through SICP
@@ -13,6 +13,10 @@
 - cairo, pango and fonts, which `racket/draw` loads at runtime, so 2htdp/image, plot and the SICP picture language work without a display (e.g. `save-image` to PNG)
 
 The installation is root-owned. `raco pkg install` installs your own packages into user scope (`~/.local/share/racket`), its default, so no sudo is needed.
+
+## Versions
+
+`version` is a release number, such as `9.3` (the default), or `latest`, for the current release when the feature installs. An image is built once per version, so a project that pins an exact image version, such as `racket:1.0.0`, keeps the same Racket.
 
 ## Adding packages
 
@@ -89,4 +93,16 @@ Presenting slides, DrRacket and other windows you want to see: run them on the h
 
 ## Editors
 
-Any LSP client can start the language server with `racket -l racket-langserver`. In VS Code, the Magic Racket extension does this.
+Any editor's language server client can start racket-langserver with `racket -l racket-langserver`. `raco fmt` formats files and `raco review` lints them, in the terminal or from an editor's commands.
+
+In VS Code, the Magic Racket extension starts the language server.
+
+## Not included
+
+- a TeX engine, for Scribble's PDF output (see [Scribble](#scribble))
+- a display: GUI programs run under `xvfb-run` (see [GUI programs](#gui-programs-and-slideshow)), and DrRacket, with its debugger, runs best on the host
+- a debugger for editors: in the container, the `debug` package's `#R` and `debug-repl` help instead
+
+## Requirements
+
+A Debian 13 (trixie) image, amd64 or arm64; tested on `debian:trixie` and the `base` image. Other Debian-based images may work, but aren't tested.

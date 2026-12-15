@@ -31,17 +31,17 @@ TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin
 
 `OSFONTDIR` points LuaLaTeX at the fonts, and luaotfload's font database is built when the feature installs, so the first document compiles without a font scan.
 
+## Versions
+
+`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive: 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live.
+
+TeX Live releases a new year each spring. After that, tlmgr in an install of the year before refuses the current repository ("Local TeX Live (2026) is older than remote repository (2027)"). Point it at its own year's final release, e.g. `tlmgr option repository https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2026/tlnet-final`, or move to a newer image.
+
 ## More TeX Live packages
 
 List them in the `packages` option, or try one in a running container with `tlmgr install <package>`. TeX Live belongs to a `texlive` group that the container user is in, so tlmgr works without sudo; what it installs is lost when the container is recreated. To find the package that provides a file: `tlmgr search --global --file <name>.sty`.
 
 tlmgr goes through mirror.ctan.org, which picks a mirror for each run. In the day or two after a TeX Live update, the one it picks can lag behind the image, and tlmgr refuses it ("Remote database ... seems to be older than the local installation"): run the command again for another mirror. Once CTAN has a newer tlmgr than the image's, tlmgr asks for that first ("tlmgr itself needs to be updated"): run `tlmgr update --self`, then the install.
-
-## TeX Live versions
-
-`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive: 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live.
-
-TeX Live releases a new year each spring. After that, tlmgr in an install of the year before refuses the current repository ("Local TeX Live (2026) is older than remote repository (2027)"). Point it at its own year's final release, e.g. `tlmgr option repository https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2026/tlnet-final`, or move to a newer image.
 
 ## minted and shell escape
 
@@ -51,13 +51,23 @@ minted 3 works with TeX Live's restricted shell escape (its `latexminted` is on 
 
 Add the project's font folder to `OSFONTDIR`, e.g. in `remoteEnv` or with latexmk's `ensure_path('OSFONTDIR', ...)`. luaotfload adds the fonts to its database the first time a document asks for one it doesn't know.
 
-## VS Code
+## Editors
 
-The feature installs LaTeX Workshop and makes `latexmk (lualatex)` its default recipe, since the pdfLaTeX that its plain `latexmk` recipe uses isn't there, and tex-fmt its formatter. A project's own `.vscode/settings.json` takes precedence.
+Build with `latexmk -lualatex`, in a terminal or from any editor: plain `latexmk` runs pdfLaTeX, which isn't installed. A project's `latexmkrc` can make LuaLaTeX its default with `$pdf_mode = 4;`. tex-fmt formats `.tex` files (`tex-fmt file.tex`).
+
+In VS Code, the feature installs LaTeX Workshop and makes `latexmk (lualatex)` its default recipe and tex-fmt its formatter. A project's own `.vscode/settings.json` takes precedence.
 
 ## Not included
 
-pdfLaTeX and XeLaTeX, TeX Live's documentation (`texdoc`), latexindent (tex-fmt formats instead), and spell checkers, which are for each project to choose.
+- pdfLaTeX and XeLaTeX
+- TeX Live's documentation (`texdoc`)
+- latexindent: tex-fmt formats instead
+- a LaTeX language server, such as texlab
+- spell checkers, which are for each project to choose
+
+## Requirements
+
+A Debian 13 (trixie) image, amd64 or arm64; tested on `debian:trixie` and the `base` image. Other Debian-based images may work, but aren't tested. The install downloads TeX Live from CTAN and starts over, up to three times, when a download fails (from another mirror, for `latest`).
 
 ---
 
