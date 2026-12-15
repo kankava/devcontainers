@@ -1,6 +1,6 @@
 {
   "name": "C and C++",
-  "image": "ghcr.io/kankava/devcontainer-images/base:1.0.0-trixie",
+  "image": "ghcr.io/kankava/devcontainer-images/base:1.0.1-trixie",
   // scripts/build.sh copies src/ into features/ next to this file before building
   "features": {
     "./features/cpp": {}
