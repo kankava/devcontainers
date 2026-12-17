@@ -239,6 +239,9 @@ EOF
 getent group texlive > /dev/null || groupadd --system texlive
 if [[ -n "${_REMOTE_USER:-}" && "${_REMOTE_USER}" != root ]]; then
     usermod -aG texlive "${_REMOTE_USER}"
+    # tlmgr saves its package database by writing over the file, then sets its mode, which only
+    # the owner may do: for anyone else, every tlmgr run that changes it warns "chmod(...) failed"
+    chown "${_REMOTE_USER}" "${TEXDIR}/tlpkg/texlive.tlpdb"
 fi
 chgrp -R texlive "${TEXDIR}"
 chmod -R g+rwX "${TEXDIR}"

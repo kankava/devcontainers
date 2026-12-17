@@ -53,10 +53,14 @@ check "texcount" bash -c 'texcount -1 -sum fonts.tex | grep -qE "^[0-9]+"'
 
 # tlmgr as the container user: TeX Live belongs to a group it's in (root on a bare image)
 check "TeX Live writable" test -w /opt/texlive/texmf-dist
+# tlmgr sets its package database's mode, which only the owner may do: the container user owns it,
+# so tlmgr runs without warnings. Unless the devcontainer CLI changed the user's UID to the host's
+# (as on CI runners): then the old UID owns it, with no user name any more, and tlmgr warns
+check "package database owned by the container user" bash -c 'owner="$(stat -c %U /opt/texlive/tlpkg/texlive.tlpdb)"; [[ "${owner}" == "$(id -un)" || "${owner}" == UNKNOWN ]]'
 # Later installs pick a mirror each time; right after an update, one can lag behind the install
-# (tlmgr refuses it), so try a few, and show each failed attempt's output (its first line names the mirror)
+# (tlmgr refuses it), so try a few, and show each failed attempt's output (its first line names the mirror).
 check "default repository" bash -c 'tlmgr option repository | grep -q "https://mirror.ctan.org/systems/texlive/tlnet"'
-check "tlmgr install" bash -c 'log="$(mktemp)"; for attempt in 1 2 3; do tlmgr install lipsum > "${log}" 2>&1 && break; echo "attempt ${attempt} failed:"; cat "${log}"; done; kpsewhich lipsum.sty > /dev/null'
+check "tlmgr install" bash -c 'log="$(mktemp)"; for attempt in 1 2 3; do tlmgr install lipsum > "${log}" 2>&1 && break; echo "attempt ${attempt} failed:"; cat "${log}"; done; kpsewhich lipsum.sty > /dev/null && { [[ "$(stat -c %U /opt/texlive/tlpkg/texlive.tlpdb)" == UNKNOWN ]] || ! grep "Operation not permitted" "${log}"; }'
 # As when a project brings its own fonts (OSFONTDIR) and luaotfload rescans
 check "luaotfload database update" bash -c 'luaotfload-tool --update --force > /dev/null 2>&1 && test -n "$(find /opt/texlive/texmf-var/luatex-cache/generic/names -name luaotfload-names.luc.gz -newer fonts.tex)"'
 
