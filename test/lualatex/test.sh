@@ -54,9 +54,9 @@ check "texcount" bash -c 'texcount -1 -sum fonts.tex | grep -qE "^[0-9]+"'
 # tlmgr as the container user: TeX Live belongs to a group it's in (root on a bare image)
 check "TeX Live writable" test -w /opt/texlive/texmf-dist
 # Later installs pick a mirror each time; right after an update, one can lag behind the install
-# (tlmgr refuses it), so try a few
+# (tlmgr refuses it), so try a few, and show each failed attempt's output (its first line names the mirror)
 check "default repository" bash -c 'tlmgr option repository | grep -q "https://mirror.ctan.org/systems/texlive/tlnet"'
-check "tlmgr install" bash -c 'for attempt in 1 2 3; do tlmgr install lipsum > /dev/null 2>&1 && break; done; kpsewhich lipsum.sty > /dev/null'
+check "tlmgr install" bash -c 'log="$(mktemp)"; for attempt in 1 2 3; do tlmgr install lipsum > "${log}" 2>&1 && break; echo "attempt ${attempt} failed:"; cat "${log}"; done; kpsewhich lipsum.sty > /dev/null'
 # As when a project brings its own fonts (OSFONTDIR) and luaotfload rescans
 check "luaotfload database update" bash -c 'luaotfload-tool --update --force > /dev/null 2>&1 && test -n "$(find /opt/texlive/texmf-var/luatex-cache/generic/names -name luaotfload-names.luc.gz -newer fonts.tex)"'
 
