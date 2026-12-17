@@ -33,7 +33,7 @@ TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin
 
 ## Versions
 
-`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive: 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live. With `latest`, every new image version, a patch release too, brings TeX Live's package updates as of its build, which can change how documents come out: pin the exact version for documents that must not change.
+`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive (at Utah, or one of its mirrors when Utah fails): 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live. With `latest`, every new image version, a patch release too, brings TeX Live's package updates as of its build, which can change how documents come out: pin the exact version for documents that must not change.
 
 TeX Live releases a new year each spring. After that, tlmgr in an install of the year before refuses the current repository ("Local TeX Live (2026) is older than remote repository (2027)"). Point it at its own year's final release, e.g. `tlmgr option repository https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2026/tlnet-final`, or move to a newer image.
 
@@ -67,7 +67,7 @@ In VS Code, the feature installs LaTeX Workshop, with two recipes, `latexmk (lua
 
 ## Requirements
 
-A Debian 13 (trixie) image, amd64 or arm64; tested on `debian:trixie` and the `base` image. Other Debian-based images may work, but aren't tested. The install downloads TeX Live from CTAN. A download that stalls for 30 seconds is retried, and when one still fails, the install starts over, up to three times (from another mirror, for `latest`).
+A Debian 13 (trixie) image, amd64 or arm64; tested on `debian:trixie` and the `base` image. Other Debian-based images may work, but aren't tested. The install downloads TeX Live from CTAN. A download that stalls for 30 seconds is retried, and when one still fails, the install starts over, up to three times, each time from another mirror.
 
 ---
 

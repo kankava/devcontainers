@@ -52,10 +52,18 @@ PLEX_MONO=(
     6d23f01257663d8cc49a0d64c22ced630b79e0e2a0ac08a0da86e9a38bbc481c
 )
 
+# TUG's archive of past releases at Utah, then two of its mirrors (tug.org/historic): an install
+# attempt that fails starts over from the next one
+HISTORIC=(
+    https://ftp.math.utah.edu/pub/tex/historic
+    https://ftp.tu-chemnitz.de/pub/tug/historic
+    https://texlive.info/historic
+)
+
 case "${TEXLIVE_VERSION}" in
     latest) repository=https://mirror.ctan.org/systems/texlive/tlnet ;;
     # From 2023 on: earlier years lack some of the packages
-    202[3-9] | 20[3-9][0-9]) repository="https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/${TEXLIVE_VERSION}/tlnet-final" ;;
+    202[3-9] | 20[3-9][0-9]) repository="${HISTORIC[0]}/systems/texlive/${TEXLIVE_VERSION}/tlnet-final" ;;
     *) echo "Unknown texliveVersion '${TEXLIVE_VERSION}': use latest or a year from 2023 on, e.g. 2025" >&2; exit 1 ;;
 esac
 
@@ -105,13 +113,16 @@ read -ra extra <<< "${EXTRA_PACKAGES//,/ }"
 # and a frozen year's release for projects that need one. Fails when the install is incomplete,
 # so it can start over, and exits for a package that doesn't exist. Called in a condition,
 # where set -e is off, so each step checks its own exit status
-install_texlive() {
+install_texlive() { # <attempt>
     local mirror="${repository}" tlpdb_checksum=tlpkg/texlive.tlpdb.sha512 plan missing status=0
     # mirror.ctan.org sends each request to a mirror of its choice, and after an update some
     # mirrors lag behind, which tlmgr refuses when they're older than the install. So an install
     # uses one mirror, the one a first request ends up at; later tlmgr runs go through
-    # mirror.ctan.org again
-    if [[ "${TEXLIVE_VERSION}" == latest ]]; then
+    # mirror.ctan.org again. A year's release comes from the archive's mirror for this attempt;
+    # later tlmgr runs use Utah's
+    if [[ "${TEXLIVE_VERSION}" != latest ]]; then
+        mirror="${HISTORIC[$1 - 1]}/systems/texlive/${TEXLIVE_VERSION}/tlnet-final"
+    else
         mirror="$(curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' "${repository}/${tlpdb_checksum}")" || return 1
         if [[ "${mirror}" != *"/${tlpdb_checksum}" ]]; then
             echo "Couldn't find a CTAN mirror through ${repository}: got ${mirror}" >&2
@@ -140,9 +151,9 @@ install_texlive() {
     return "${status}"
 }
 # A mirror that's down, or a download that fails, starts the install over after a pause, from
-# another mirror for latest
+# another mirror
 for attempt in 1 2 3; do
-    install_texlive && break
+    install_texlive "${attempt}" && break
     if (( attempt == 3 )); then
         echo "Couldn't install TeX Live in 3 attempts" >&2
         exit 1
