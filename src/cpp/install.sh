@@ -28,9 +28,10 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     valgrind
 
 # Editors start lldb's debug adapter as lldb-dap (Helix, nvim-dap), but Debian installs it only
-# under its LLVM version, e.g. lldb-dap-19: link the one that goes with the default lldb
+# under its LLVM version, e.g. lldb-dap-19: link the one that goes with the default lldb (replacing
+# the same link from another feature, such as rust)
 lldb="$(readlink /usr/bin/lldb)"
-ln -s "/usr/bin/lldb-dap-${lldb#lldb-}" /usr/local/bin/lldb-dap
+ln -sf "/usr/bin/lldb-dap-${lldb#lldb-}" /usr/local/bin/lldb-dap
 test -x /usr/local/bin/lldb-dap
 
 apt-get clean
