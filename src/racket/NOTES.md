@@ -16,7 +16,7 @@ The installation is root-owned. `raco pkg install` installs your own packages in
 
 ## Versions
 
-`version` is a release number, such as `9.3` (the default), or `latest`, for the current release when the feature installs. An image is built once per version, so a project that pins an exact image version, such as `racket:1.0.0`, keeps the same Racket.
+`version` is a release number, such as `9.4` (the default), or `latest`, for the current release when the feature installs. An image is built once per version, so a project that pins an exact image version, such as `racket:1.0.0`, keeps the same Racket.
 
 ## Adding packages
 

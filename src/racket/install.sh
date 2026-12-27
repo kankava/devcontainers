@@ -2,7 +2,7 @@
 # Runs as root at image build time. Options arrive as upper-cased env vars.
 set -euo pipefail
 
-RACKET_VERSION="${VERSION:-9.3}"
+RACKET_VERSION="${VERSION:-9.4}"
 DISTRIBUTION="${DISTRIBUTION:-full}"
 # No colon: an empty option means no packages, not the default list
 PACKAGES="${PACKAGES-sicp cover-lib rackcheck-lib r7rs-lib faster-minikanren debug}"
@@ -42,7 +42,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     libpng16-16t64 \
     "${gui_packages[@]}"
 
-# latest: the current release, from the file Racket's own update check reads, e.g. ((recent "9.3") (stable "9.3"))
+# latest: the current release, from the file Racket's own update check reads, e.g. ((recent "9.4") (stable "9.4"))
 if [[ "${RACKET_VERSION}" == latest ]]; then
     RACKET_VERSION="$(curl -fsSL https://download.racket-lang.org/version.txt | sed -nE 's/.*\(stable "([0-9.]+)"\).*/\1/p')"
     if [[ -z "${RACKET_VERSION}" ]]; then

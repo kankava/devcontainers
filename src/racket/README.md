@@ -14,7 +14,7 @@ Racket from the official installer, with racket-langserver, raco fmt, raco revie
 
 | Options Id   | Description                                                                                                                                         | Type    | Default Value                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------- |
-| version      | Racket version, e.g. 9.3, or latest for the current release.                                                                                        | string  | 9.3                                                           |
+| version      | Racket version, e.g. 9.4, or latest for the current release.                                                                                        | string  | 9.4                                                           |
 | distribution | full: the main distribution (teaching languages, Typed Racket, plot, math, …). minimal: the core only; add packages with raco pkg install.          | string  | full                                                          |
 | packages     | Packages from the Racket catalog to install for all users, separated by spaces or commas. Replaces the default list; empty installs none.           | string  | sicp cover-lib rackcheck-lib r7rs-lib faster-minikanren debug |
 | gui          | Install GTK 3 and Xvfb, so racket/gui, Slideshow and 2htdp/universe run under xvfb-run (e.g. xvfb-run -a slideshow --pdf -o slides.pdf slides.rkt). | boolean | false                                                         |
@@ -43,7 +43,7 @@ The installation is root-owned. `raco pkg install` installs your own packages in
 
 ## Versions
 
-`version` is a release number, such as `9.3` (the default), or `latest`, for the current release when the feature installs. An image is built once per version, so a project that pins an exact image version, such as `racket:1.0.0`, keeps the same Racket.
+`version` is a release number, such as `9.4` (the default), or `latest`, for the current release when the feature installs. An image is built once per version, so a project that pins an exact image version, such as `racket:1.0.0`, keeps the same Racket.
 
 ## Adding packages
 
