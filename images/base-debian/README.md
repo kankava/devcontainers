@@ -33,7 +33,7 @@ The features install when the container is first created, and again whenever its
 
 ## Versions
 
-Each version is built once, with Debian's updates as of that day, also for the packages that come with Debian's image. Later updates come as new patch versions (see [Releasing](../../README.md#releasing)); moving to Debian 14 will be a new major version. A project that pins an exact version, such as `base:1.0.0`, keeps the same packages.
+Each version is built once, with Debian's updates as of that day, also for the packages that come with Debian's image. Later updates come as new patch versions (see [Releasing](../../DEVELOPMENT.md#releasing)); moving to Debian 14 will be a new major version. A project that pins an exact version, such as `base:1.0.0`, keeps the same packages.
 
 ## The user
 
