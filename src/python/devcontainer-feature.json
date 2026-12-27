@@ -1,0 +1,35 @@
+{
+  "id": "python",
+  "version": "1.0.0",
+  "name": "Python",
+  "description": "Python with uv (packages, projects and Python versions), Ruff (linter and formatter) and ty (type checker and language server).",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/python",
+  "options": {
+    "pythonVersion": {
+      "type": "string",
+      "default": "3.14.11",
+      "proposals": [
+        "3.14.11",
+        "3.15.3",
+        "3.13.18",
+        "3.12.16"
+      ],
+      "description": "Python version, a full one or a minor one (3.13) for its latest release that uv knows."
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "charliermarsh.ruff",
+        "astral-sh.ty",
+        "ms-python.debugpy"
+      ],
+      "settings": {
+        "python.languageServer": "None",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff"
+        }
+      }
+    }
+  }
+}

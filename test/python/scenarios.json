@@ -1,0 +1,18 @@
+{
+  "python315": {
+    "image": "debian:trixie",
+    "features": {
+      "python": {
+        "pythonVersion": "3.15.3"
+      }
+    }
+  },
+  "python312": {
+    "image": "debian:trixie",
+    "features": {
+      "python": {
+        "pythonVersion": "3.12"
+      }
+    }
+  }
+}
