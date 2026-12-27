@@ -48,7 +48,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - run: npm install -g @devcontainers/cli@0.92.0
+      - run: npm install -g @devcontainers/cli@0.93.0
       - name: Build
         run: scripts/build.sh "${{ inputs.image }}"
         env:

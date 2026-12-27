@@ -11,8 +11,8 @@
 set -euo pipefail
 
 # Pinned, so every machine and CI format the same way
-PRETTIER=prettier@3.10.2
-MARKDOWNLINT=markdownlint-cli2@0.24.2
+PRETTIER=prettier@3.10.3
+MARKDOWNLINT=markdownlint-cli2@0.25.0
 
 cd "$(dirname "$0")/.."
 

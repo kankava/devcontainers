@@ -134,7 +134,7 @@ jobs:
         arch: [amd64, arm64]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: npm install -g @devcontainers/cli@0.92.0
+      - run: npm install -g @devcontainers/cli@0.93.0
       # Build base from this commit rather than pulling it, so tests don't depend on the Images workflow.
       # Only its default variant, which base:latest is
       - if: startsWith(matrix.base-image, 'ghcr.io/kankava/')
