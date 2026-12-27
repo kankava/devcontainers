@@ -126,6 +126,27 @@ Some tools also switch versions inside a container, without the option: rustup r
 
 Features work on a plain `debian:trixie` image too. Other Debian-based images may work, but aren't tested.
 
+## Showing windows
+
+A container has no display, so a program that opens a window fails there. On a Linux desktop, a project can use the host's, through its X server (Xwayland on a Wayland desktop). In the project's `devcontainer.json`:
+
+```jsonc
+// The cookie that lets programs connect. Some desktops give it a new file name at every login: copy it to a fixed place at every start
+"initializeCommand": "cp \"$XAUTHORITY\" .devcontainer/.xauthority",
+// The X server's socket
+"mounts": ["type=bind,source=/tmp/.X11-unix,target=/tmp/.X11-unix"],
+"containerEnv": {
+  "DISPLAY": "${localEnv:DISPLAY}",
+  "XAUTHORITY": "${containerWorkspaceFolder}/.devcontainer/.xauthority"
+}
+```
+
+Add `.devcontainer/.xauthority` to `.gitignore`. Rebuild the container if `DISPLAY` has changed since it was created.
+
+These settings aren't part of the images, as they depend on the host: where `XAUTHORITY` isn't set, such as over ssh or in CI, the container doesn't start with them. They also give everything in the container access to the desktop's other X11 windows, including what's typed in them, so use them only for code you trust.
+
+Tested on KDE Plasma with Wayland, with Python's tkinter and Racket's GUI library. For tests, or on a machine without a display, `xvfb-run -a <command>` (Debian's `xvfb` and `xauth` packages) gives a program a virtual one.
+
 ## Development
 
 [DEVELOPMENT.md](DEVELOPMENT.md) has the repository's layout, and how to build and test locally, add a language, and publish releases.

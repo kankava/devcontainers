@@ -108,7 +108,7 @@ Run HtDP programs (`#lang htdp/bsl`, `isl`, …) with `raco test file.rkt` to se
 xvfb-run -a slideshow --pdf -o slides.pdf slides.rkt
 ```
 
-Presenting slides, DrRacket and other windows you want to see: run them on the host.
+To see the windows, such as slides, `big-bang` programs and DrRacket (`drracket`), pass the host's display in: see [Showing windows](../../README.md#showing-windows). Or run them on the host.
 
 ## Scribble
 
@@ -127,8 +127,8 @@ In VS Code, the Magic Racket extension starts the language server.
 ## Not included
 
 - a TeX engine, for Scribble's PDF output (see [Scribble](#scribble))
-- a display: GUI programs run under `xvfb-run` (see [GUI programs](#gui-programs-and-slideshow)), and DrRacket, with its debugger, runs best on the host
-- a debugger for editors: in the container, the `debug` package's `#R` and `debug-repl` help instead
+- a display: GUI programs run under `xvfb-run`, or on the host's display (see [GUI programs](#gui-programs-and-slideshow))
+- a debugger for editors: the `debug` package's `#R` and `debug-repl` help instead, and DrRacket has one of its own
 
 ## Requirements
 

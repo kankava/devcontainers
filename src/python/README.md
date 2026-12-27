@@ -65,19 +65,7 @@ Most libraries come prebuilt. For one that has to be compiled, install a compile
 
 ## Windows: tkinter, turtle and matplotlib
 
-A container has no display. Without one, matplotlib still saves plots to files, and `xvfb-run -a` (`sudo apt-get install xvfb xauth`) runs GUI code in tests. To see windows on a Linux desktop, the project's `devcontainer.json` passes in the host's X11 socket and cookie, which on a Wayland desktop are Xwayland's:
-
-```jsonc
-// Some desktops give the cookie a new file name at every login: copy it to a fixed place at every start
-"initializeCommand": "cp \"$XAUTHORITY\" .devcontainer/.xauthority",
-"mounts": ["type=bind,source=/tmp/.X11-unix,target=/tmp/.X11-unix"],
-"containerEnv": {
-  "DISPLAY": "${localEnv:DISPLAY}",
-  "XAUTHORITY": "${containerWorkspaceFolder}/.devcontainer/.xauthority"
-}
-```
-
-Add `.devcontainer/.xauthority` to `.gitignore`: it gives access to your display. Tested on KDE Plasma with Wayland.
+The image has tkinter and a font, but a container has no display: the project's `devcontainer.json` has to pass in the host's, see [Showing windows](../../README.md#showing-windows). Without one, matplotlib still saves plots to files, and `xvfb-run -a` (`sudo apt-get install xvfb xauth`) runs GUI code in tests.
 
 ## Editors
 
