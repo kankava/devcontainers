@@ -1,0 +1,29 @@
+{
+  "id": "erlang",
+  "version": "1.0.0",
+  "name": "Erlang",
+  "description": "Erlang/OTP with rebar3, the ELP language server (with the eqWAlizer type checker), erlfmt and the edb debugger.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/erlang",
+  "options": {
+    "otpVersion": {
+      "type": "string",
+      "default": "29.2.1",
+      "proposals": [
+        "29.2.1",
+        "28.5.0.11",
+        "27.3.4.21"
+      ],
+      "description": "Erlang/OTP version, a release of OTP 27, 28 or 29."
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "erlang-language-platform.erlang-language-platform"
+      ],
+      "settings": {
+        "elpClient.serverPath": "/usr/local/bin/elp"
+      }
+    }
+  }
+}

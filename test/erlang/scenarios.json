@@ -1,0 +1,18 @@
+{
+  "otp27": {
+    "image": "debian:trixie",
+    "features": {
+      "erlang": {
+        "otpVersion": "27.3.4.21"
+      }
+    }
+  },
+  "otp28": {
+    "image": "debian:trixie",
+    "features": {
+      "erlang": {
+        "otpVersion": "28.5.0.11"
+      }
+    }
+  }
+}
