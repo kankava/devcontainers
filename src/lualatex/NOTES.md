@@ -16,6 +16,8 @@ TeX Live releases a new year each spring. After that, tlmgr in an install of the
 
 List them in the `packages` option, or try one in a running container with `tlmgr install <package>`. TeX Live belongs to a `texlive` group that the container user is in, so tlmgr works without sudo; what it installs is lost when the container is recreated. To find the package that provides a file: `tlmgr search --global --file <name>.sty`.
 
+Run tlmgr without sudo: as root, it leaves files and folders that the container user can't change, and later tlmgr runs fail on them. On a Linux host whose user ID isn't 1000, devcontainer tools give the container user the host's ID, and tlmgr then warns `chmod(...texlive.tlpdb) failed: Operation not permitted` whenever it changes its package database. The warning is harmless: tlmgr installs all the same.
+
 tlmgr goes through mirror.ctan.org, which picks a mirror for each run. In the day or two after a TeX Live update, the one it picks can lag behind the image, and tlmgr refuses it ("Remote database ... seems to be older than the local installation"): run the command again for another mirror. Once CTAN has a newer tlmgr than the image's, tlmgr asks for that first ("tlmgr itself needs to be updated"): run `tlmgr update --self`, then the install.
 
 ## minted and shell escape
