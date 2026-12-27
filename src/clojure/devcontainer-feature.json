@@ -1,0 +1,61 @@
+{
+  "id": "clojure",
+  "version": "1.0.0",
+  "name": "Clojure and ClojureScript",
+  "description": "OpenJDK, the Clojure CLI, Leiningen, Babashka, clojure-lsp and clj-kondo, plus Node.js for ClojureScript.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/clojure",
+  "options": {
+    "jdkVersion": {
+      "type": "string",
+      "default": "21",
+      "proposals": [
+        "21",
+        "25"
+      ],
+      "description": "OpenJDK major version, from the distribution's packages."
+    },
+    "clojureVersion": {
+      "type": "string",
+      "default": "1.12.8.1691",
+      "description": "Clojure CLI (clojure, clj) version."
+    },
+    "leiningen": {
+      "type": "boolean",
+      "default": true,
+      "description": "Install Leiningen (lein), from the distribution's packages."
+    },
+    "nodejs": {
+      "type": "boolean",
+      "default": true,
+      "description": "Install Node.js and npm, for ClojureScript (shadow-cljs, cljs.main -t node)."
+    },
+    "babashkaVersion": {
+      "type": "string",
+      "default": "1.13.232",
+      "description": "Babashka (bb) version."
+    },
+    "clojureLspVersion": {
+      "type": "string",
+      "default": "2026.10.15-11.42.38",
+      "description": "clojure-lsp version."
+    },
+    "cljKondoVersion": {
+      "type": "string",
+      "default": "2026.12.07",
+      "description": "clj-kondo version."
+    }
+  },
+  "containerEnv": {
+    "JAVA_HOME": "/usr/lib/jvm/jdk"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "betterthantomorrow.calva"
+      ],
+      "settings": {
+        "calva.clojureLspPath": "/usr/local/bin/clojure-lsp"
+      }
+    }
+  }
+}

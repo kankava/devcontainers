@@ -1,0 +1,8 @@
+{
+  "name": "Clojure and ClojureScript",
+  "image": "ghcr.io/kankava/devcontainer-images/base:1.0.2-trixie",
+  // scripts/build.sh copies src/ into features/ next to this file before building
+  "features": {
+    "./features/clojure": {}
+  }
+}

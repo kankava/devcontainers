@@ -1,0 +1,12 @@
+{
+  "jdk25_no_extras": {
+    "image": "debian:trixie",
+    "features": {
+      "clojure": {
+        "jdkVersion": "25",
+        "leiningen": false,
+        "nodejs": false
+      }
+    }
+  }
+}
