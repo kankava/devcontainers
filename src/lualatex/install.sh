@@ -12,9 +12,9 @@ FONTDIR=/usr/local/share/fonts
 export OSFONTDIR="${FONTDIR}//:/usr/share/fonts//"
 export PATH="${TEXDIR}/bin/linux:${PATH}"
 
-TEX_FMT_VERSION=v0.5.7
-TEX_FMT_SHA256_X86_64=d0e30b9b811fdc1e66a9328d5c95e9d8e585019288ca39c07f643e0796bcc4a3
-TEX_FMT_SHA256_AARCH64=ad5a6c8a84f61de711f2d7659191cd7e813ad1881b384abed60df420e1eabdd1
+TEX_FMT_VERSION=v0.6.0
+TEX_FMT_SHA256_X86_64=3176d9f05ab7b2cabf718c72a840be450ace045f88cd2b00899f22686f3d8907
+TEX_FMT_SHA256_AARCH64=f2f81ea5bbec3dc6d12695808f4d519831331aa9abcf537aea77e432fab2a7cc
 
 # Fonts that TeX Live doesn't have, or has only with many more files: (<url> <sha256>)
 NOTO_SERIF_GEORGIAN=(
