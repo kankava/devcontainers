@@ -39,6 +39,17 @@ The commands are in `/usr/local/bin`.
 
 An image is built once per version, so a project that pins an exact image version, such as `erlang:1.0.0`, keeps the same tools.
 
+For another OTP than the image's, start from `base` and set the option, with the full version number (the [list of builds](https://builds.hex.pm/builds/otp/amd64/ubuntu-24.04/builds.txt) has them all). Not from the `erlang` image, which would keep its own OTP underneath:
+
+```jsonc
+{
+  "image": "ghcr.io/kankava/devcontainer-images/base:1",
+  "features": {
+    "ghcr.io/kankava/devcontainer-features/erlang:1": { "otpVersion": "28.5.0.11" }
+  }
+}
+```
+
 OTP comes prebuilt, from the [builds of the Hex team](https://github.com/hexpm/bob), which GitHub's setup-beam action uses too. They're made on Ubuntu 24.04, as there are none for Debian, and checked against their published SHA-256 sums.
 
 ## Starting a project
