@@ -11,6 +11,7 @@ Prebuilt development container images and reusable [Dev Container Features](http
 | `haskell`                                     | base + [haskell](src/haskell)               | GHC, Cabal, Stack, HLS, hlint, ormolu                                                                                                                                                           |
 | `lualatex`                                    | base + [lualatex](src/lualatex)             | TeX Live with LuaLaTeX, latexmk, biber, minted, tex-fmt, fonts for Latin and Georgian                                                                                                           |
 | `racket`                                      | base + [racket](src/racket)                 | Racket (full distribution, incl. HtDP teaching languages and Typed Racket), racket-langserver, raco fmt, review and cover, sicp, rackcheck, r7rs, miniKanren, debug, GTK and Xvfb for Slideshow |
+| `rust`                                        | base + [rust](src/rust)                     | Rust via rustup, clippy, rustfmt, rust-analyzer, gdb, lldb                                                                                                                                      |
 
 Every image is built for amd64 and arm64 (Apple Silicon Macs, ARM Linux). Docker pulls the right one for the machine.
 
@@ -44,7 +45,7 @@ Then open it with any of these:
   docker run --rm -it -v "$PWD":/workspaces/app -w /workspaces/app ghcr.io/kankava/devcontainer-images/cpp bash
   ```
 
-  Container settings from the image's metadata, such as the debugger permissions for `cpp`, aren't applied this way. Each feature's README lists the `docker run` flags it needs.
+  Container settings from the image's metadata, such as the debugger permissions for `cpp` and `rust`, aren't applied this way. Each feature's README lists the `docker run` flags it needs.
 
 Language servers and formatters live in the image, not in editor extensions, so every editor gets the same tooling.
 
@@ -73,6 +74,46 @@ gh attestation verify oci://ghcr.io/kankava/devcontainer-images/<image>:<version
 `base` is built in variants, each on a different tag of Debian's image and named at the end of its tags. There's one so far, `trixie`, built on `debian:trixie`, with the tags above: as the default variant, it also gets `latest` and the bare version (`1`, `1.0`, `1.0.0`).
 
 The other images are built on one variant of base, which they pick in their `devcontainer.json` (`base:1.0.0-trixie`) and name in their tags (`cpp:1.0.0-trixie`). They're all on the default variant, which the features are tested on. A new variant is another tag of Debian's image, added to `variants` in `images/base-debian/image.json` in a minor release of base. A `trixie-slim` variant, for example, would be published as `trixie-slim`, `debian13-slim`, `debian-slim` and `1-trixie-slim` to `1.0.0-trixie-slim`, but not as `latest` or the bare version.
+
+## Mixing languages
+
+A container runs a single image, so languages are combined with features instead. There are two ways to do it.
+
+**Start from the heaviest image** and add the rest. Its toolchain is already installed, so only the added features install when the container is created:
+
+```jsonc
+{
+  "image": "ghcr.io/kankava/devcontainer-images/haskell:latest",
+  "features": {
+    "ghcr.io/kankava/devcontainer-features/rust:1": {}
+  }
+}
+```
+
+**Start from `base`** and enable a feature for each language the project needs. Every project then has the same starting point and its config lists exactly what it uses. The cost is that all the features install when the container is first created, and again whenever its image is rebuilt, and each project keeps its own copy of the toolchains:
+
+```jsonc
+{
+  "image": "ghcr.io/kankava/devcontainer-images/base:latest",
+  "features": {
+    "ghcr.io/kankava/devcontainer-features/cpp:1": {},
+    "ghcr.io/kankava/devcontainer-features/rust:1": {}
+  }
+}
+```
+
+To update toolchains installed by features, `docker pull` the base image and rebuild the project's image with `devcontainer up --workspace-folder . --remove-existing-container --build-no-cache`.
+
+Features also work on any other Debian-based image:
+
+```jsonc
+{
+  "image": "debian:trixie",
+  "features": {
+    "ghcr.io/kankava/devcontainer-features/haskell:1": { "ghcVersion": "9.8.4" }
+  }
+}
+```
 
 ## Repository layout
 

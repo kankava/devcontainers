@@ -1,0 +1,46 @@
+{
+  "id": "rust",
+  "version": "1.0.0",
+  "name": "Rust",
+  "description": "Rust via rustup, with cargo, clippy, rustfmt, rust-analyzer, gdb and lldb.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/rust",
+  "options": {
+    "toolchain": {
+      "type": "string",
+      "default": "1.101.0",
+      "proposals": [
+        "1.101.0",
+        "stable",
+        "beta",
+        "nightly"
+      ],
+      "description": "Default toolchain: a Rust version, or a channel (stable, beta, nightly) for its latest release when the feature installs. Projects can still pin their own with rust-toolchain.toml."
+    }
+  },
+  "containerEnv": {
+    "RUSTUP_HOME": "/usr/local/rustup",
+    "CARGO_HOME": "/usr/local/cargo",
+    "PATH": "/usr/local/cargo/bin:${PATH}"
+  },
+  "capAdd": [
+    "SYS_PTRACE"
+  ],
+  "securityOpt": [
+    "seccomp=unconfined"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "rust-analyzer.server.path": "rust-analyzer",
+        "files.watcherExclude": {
+          "**/target/**": true
+        }
+      }
+    }
+  }
+}
