@@ -247,5 +247,15 @@ chgrp -R texlive "${TEXDIR}"
 chmod -R g+rwX "${TEXDIR}"
 find "${TEXDIR}" -type d -exec chmod g+s {} +
 
+# Login shells (bash -l, su -, ssh) get a fixed PATH from /etc/profile, and su - and ssh start
+# without containerEnv's variables: set them again, as in devcontainer-feature.json
+cat > /etc/profile.d/lualatex.sh << 'EOF'
+export OSFONTDIR="${OSFONTDIR:-/usr/local/share/fonts//:/usr/share/fonts//}"
+case ":${PATH}:" in
+    *:/opt/texlive/bin/linux:*) ;;
+    *) export PATH="/opt/texlive/bin/linux:${PATH}" ;;
+esac
+EOF
+
 apt-get clean
 rm -rf /var/lib/apt/lists/*

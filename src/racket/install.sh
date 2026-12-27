@@ -82,6 +82,15 @@ if ((${#packages[@]} > 0)); then
     raco pkg install --installation --auto --batch --no-docs "${packages[@]}"
 fi
 
+# Login shells (bash -l, su -, ssh) get a fixed PATH from /etc/profile: add to it again, as in
+# devcontainer-feature.json
+cat > /etc/profile.d/racket.sh << 'EOF'
+case ":${PATH}:" in
+    *:/opt/racket/bin:*) ;;
+    *) export PATH="/opt/racket/bin:${PATH}" ;;
+esac
+EOF
+
 # raco's download cache lives in the installing user's home
 rm -rf "${HOME:-/root}/.local/share/racket"
 apt-get clean

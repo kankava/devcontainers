@@ -29,7 +29,7 @@ TeX Live with LuaLaTeX, latexmk, biber, minted and tex-fmt, with fonts for Latin
 - Fonts in `/usr/local/share/fonts`, each with its license: Noto Serif and Noto Sans Georgian, FiraGO (also Light and Book), TeX Gyre Pagella and Pagella Math, JetBrains Mono and IBM Plex Mono. TeX Live adds Latin Modern, Libertinus, Fira Math, Inconsolata and Font Awesome 5, and Debian DejaVu.
 - tex-fmt (formatter), texcount (word counts), poppler-utils (`pdftotext`, `pdffonts`, `pdftoppm`), make, perl, and python3 for minted.
 
-`OSFONTDIR` points LuaLaTeX at the fonts, and luaotfload's font database is built when the feature installs, so the first document compiles without a font scan.
+`OSFONTDIR` points LuaLaTeX at the fonts, and luaotfload's font database is built when the feature installs, so the first document compiles without a font scan. Login shells (`bash -l`, `su -`, ssh) get it and `PATH` from `/etc/profile.d/lualatex.sh`.
 
 ## Versions
 

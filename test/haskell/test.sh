@@ -14,6 +14,9 @@ check "ormolu" ormolu --version
 check "hspec-discover" command -v hspec-discover
 check "stack uses system ghc" grep -q "system-ghc: true" /etc/stack/config.yaml
 check "ghcup dir writable" test -w /opt/.ghcup/bin
+# With the container's environment (bash -l), and without it (su -, ssh)
+check "login shell" bash -lc 'ghc --version'
+check "login shell with a clean environment" env -i HOME="${HOME}" bash -lc 'ghc --version && test "${GHCUP_INSTALL_BASE_PREFIX}" = /opt'
 check "compile and run" bash -c 'cd "$(mktemp -d)" && echo "main = putStrLn \"hello\"" > Main.hs && ghc -v0 Main.hs && ./Main | grep -qx hello'
 check "hlint lints" bash -c 'cd "$(mktemp -d)" && echo "f = map (\\x -> x)" > T.hs && ! hlint T.hs'
 check "ormolu formats" bash -c 'echo "f   =  1" | ormolu --stdin-input-file x.hs | grep -qx "f = 1"'

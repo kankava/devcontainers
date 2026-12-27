@@ -1,6 +1,6 @@
 {
   "id": "racket",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Racket",
   "description": "Racket from the official installer, with racket-langserver, raco fmt, raco review and RackUnit, plus sicp, cover, rackcheck, r7rs, miniKanren and debug by default.",
   "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/racket",

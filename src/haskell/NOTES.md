@@ -4,7 +4,7 @@
 - hlint and ormolu: prebuilt binaries on x86_64, built from source on arm64 (slow: about 20 minutes on GitHub's runners)
 - hspec-discover in `/usr/local/bin`, so HLS can load hspec test suites
 
-The toolchain belongs to a `ghcup` group that includes the container user, so `ghcup install ghc <version>` works without sudo.
+The toolchain belongs to a `ghcup` group that includes the container user, so `ghcup install ghc <version>` works without sudo. Login shells (`bash -l`, `su -`, ssh) get `PATH` and `GHCUP_INSTALL_BASE_PREFIX` from `/etc/profile.d/haskell.sh`.
 
 ## Versions
 

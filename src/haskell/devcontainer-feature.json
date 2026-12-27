@@ -1,6 +1,6 @@
 {
   "id": "haskell",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "Haskell",
   "description": "GHC, Cabal, Stack and HLS via GHCup, plus hlint, ormolu and hspec-discover.",
   "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/haskell",

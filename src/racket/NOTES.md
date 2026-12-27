@@ -12,7 +12,7 @@
 - with the `gui` option (on in the racket image): GTK 3 and Xvfb, for [GUI programs and Slideshow](#gui-programs-and-slideshow)
 - cairo, pango and fonts, which `racket/draw` loads at runtime, so 2htdp/image, plot and the SICP picture language work without a display (e.g. `save-image` to PNG)
 
-The installation is root-owned. `raco pkg install` installs your own packages into user scope (`~/.local/share/racket`), its default, so no sudo is needed.
+The installation is root-owned. `raco pkg install` installs your own packages into user scope (`~/.local/share/racket`), its default, so no sudo is needed. Login shells (`bash -l`, `su -`, ssh) get `PATH` from `/etc/profile.d/racket.sh`.
 
 ## Versions
 

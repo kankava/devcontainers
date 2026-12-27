@@ -19,6 +19,9 @@ installed_for_all() {
 export -f installed_for_all
 
 check "racket" racket --version
+# With the container's environment (bash -l), and without it (su -, ssh)
+check "login shell" bash -lc 'racket --version'
+check "login shell with a clean environment" env -i HOME="${HOME}" bash -lc 'racket --version'
 check "racket-langserver installed" racket -l racket/base -e '(void (collection-file-path "main.rkt" "racket-langserver"))'
 check "racket-langserver answers" bash -c 'lsp_initializes racket -l racket-langserver'
 for pkg in review rackunit-lib sicp cover-lib rackcheck-lib r7rs-lib faster-minikanren debug; do

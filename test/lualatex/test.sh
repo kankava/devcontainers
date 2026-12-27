@@ -8,6 +8,9 @@ for tool in lualatex latexmk biber upmendex tlmgr luaotfload-tool texcount tex-f
     check "${tool}" command -v "${tool}"
 done
 check "TeX Live runs" bash -c 'lualatex --version | grep -q "TeX Live"'
+# With the container's environment (bash -l), and without it (su -, ssh)
+check "login shell" bash -lc 'lualatex --version'
+check "login shell with a clean environment" env -i HOME="${HOME}" bash -lc 'lualatex --version && test "${OSFONTDIR}" = /usr/local/share/fonts//:/usr/share/fonts//'
 check "only the LuaTeX formats" bash -c '! kpsewhich -engine=pdftex pdflatex.fmt > /dev/null'
 
 # Fonts by the names documents use: the feature's own, TeX Live's and Debian's. The database is
