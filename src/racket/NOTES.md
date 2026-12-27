@@ -16,7 +16,7 @@ The installation is root-owned. `raco pkg install` installs your own packages in
 
 ## Versions
 
-`version` is a release number, such as `9.4` (the default), or `latest`, for the current release when the feature installs. An image is built once per version, so a project that pins an exact image version, such as `racket:1.0.0`, keeps the same Racket.
+`version` is a release number, such as `9.4` (the default), or `latest`, for the current release when the feature installs. An image is built once per version, so a project that pins an exact image version, such as `racket:1.0.0`, keeps the same Racket. For another version than the image's, see [Choosing versions](../../README.md#choosing-versions).
 
 ## Adding packages
 
@@ -46,13 +46,13 @@ For packages without an `info.rkt`, name them, with `--skip-installed`: naming a
 
 User-scope packages live in the container, so a rebuild loses them, and `postCreateCommand` installs them again.
 
-To install packages for all users when the container is built, use the feature (on base, not on top of this image, where it would run the whole install again) and set `packages`. It replaces the default list, so keep the defaults you want:
+To install packages for all users when the container is built, use the feature on `base` (not on top of this image, where it would run the whole install again) and set `packages`. It replaces the default list, so keep the defaults you want:
 
 ```json
 "features": {
-    "ghcr.io/kankava/devcontainer-features/racket:1": {
-        "packages": "sicp cover-lib rackcheck-lib r7rs-lib faster-minikanren debug threading-lib"
-    }
+  "ghcr.io/kankava/devcontainer-features/racket:1": {
+    "packages": "sicp cover-lib rackcheck-lib r7rs-lib faster-minikanren debug threading-lib"
+  }
 }
 ```
 

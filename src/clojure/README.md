@@ -41,7 +41,7 @@ Login shells that start without the container's variables (`su -`, ssh) get `JAV
 
 ## Versions
 
-`jdkVersion` is one of the OpenJDK versions Debian has: 21 (the default) or 25, both long-term support releases. The other version options each take a release of that tool. Leiningen and Node.js are Debian's, so they only get its fixes and security updates; the `leiningen` and `nodejs` options leave them out. With JDK 25, Leiningen still brings Debian's default Java, 21, along, but `java` and `JAVA_HOME` are 25.
+`jdkVersion` is one of the OpenJDK versions Debian has: 21 (the default) or 25, both long-term support releases. The other version options each take a release of that tool. Leiningen and Node.js are Debian's, so they only get its fixes and security updates; the `leiningen` and `nodejs` options leave them out. For other versions than the image's, see [Choosing versions](../../README.md#choosing-versions). With JDK 25, Leiningen still brings Debian's default Java, 21, along, but `java` and `JAVA_HOME` are 25.
 
 An image is built once per version, so a project that pins an exact image version, such as `clojure:1.0.0`, keeps the same tools. The Clojure version itself is the project's: `:deps` in `deps.edn` or `:dependencies` in `project.clj` name it, and the CLI's version only sets the default for projects that don't.
 

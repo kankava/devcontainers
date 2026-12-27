@@ -15,7 +15,7 @@ The commands are in `/usr/local/bin`.
 
 An image is built once per version, so a project that pins an exact image version, such as `erlang:1.0.0`, keeps the same tools.
 
-For another OTP than the image's, start from `base` and set the option, with the full version number (the [list of builds](https://builds.hex.pm/builds/otp/amd64/ubuntu-24.04/builds.txt) has them all). Not from the `erlang` image, which would keep its own OTP underneath:
+For another OTP than the image's, set `otpVersion` on the `base` image (see [Choosing versions](../../README.md#choosing-versions)), with the full version number (the [list of builds](https://builds.hex.pm/builds/otp/amd64/ubuntu-24.04/builds.txt) has them all):
 
 ```jsonc
 {

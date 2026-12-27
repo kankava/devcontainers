@@ -8,7 +8,9 @@
 
 ## Versions
 
-`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive (at Utah, or one of its mirrors when Utah fails): 2023 or later, as earlier years lack some of the packages (the tests use 2025). An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live. With `latest`, every new image version, a patch release too, brings TeX Live's package updates as of its build, which can change how documents come out: pin the exact version for documents that must not change.
+`texliveVersion` is `latest` (the current release, from a CTAN mirror when the feature installs) or a year, for that year's final release from TUG's historic archive (at Utah, or one of its mirrors when Utah fails): 2023 or later, as earlier years lack some of the packages (the tests use 2025).
+
+An image is built once per version, so a project that pins an exact image version, such as `lualatex:1.0.0`, keeps the same TeX Live. With `latest`, every new image version, a patch release too, brings TeX Live's package updates as of its build, which can change how documents come out: pin the exact version for documents that must not change.
 
 TeX Live releases a new year each spring. After that, tlmgr in an install of the year before refuses the current repository ("Local TeX Live (2026) is older than remote repository (2027)"). Point it at its own year's final release, e.g. `tlmgr option repository https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2026/tlnet-final`, or move to a newer image.
 
@@ -18,7 +20,7 @@ List them in the `packages` option, or try one in a running container with `tlmg
 
 Run tlmgr without sudo: as root, it leaves files and folders that the container user can't change, and later tlmgr runs fail on them. On a Linux host whose user ID isn't 1000, devcontainer tools give the container user the host's ID, and tlmgr then warns `chmod(...texlive.tlpdb) failed: Operation not permitted` whenever it changes its package database. The warning is harmless: tlmgr installs all the same.
 
-tlmgr goes through mirror.ctan.org, which picks a mirror for each run. In the day or two after a TeX Live update, the one it picks can lag behind the image, and tlmgr refuses it ("Remote database ... seems to be older than the local installation"): run the command again for another mirror. Once CTAN has a newer tlmgr than the image's, tlmgr asks for that first ("tlmgr itself needs to be updated"): run `tlmgr update --self`, then the install.
+tlmgr goes through mirror.ctan.org, which picks a mirror for each run. In the day or two after a TeX Live update, the one it picks can lag behind the image, and tlmgr refuses it ("Remote database … seems to be older than the local installation"): run the command again for another mirror. Once CTAN has a newer tlmgr than the image's, tlmgr asks for that first ("tlmgr itself needs to be updated"): run `tlmgr update --self`, then the install. A mirror can also stop answering, which leaves tlmgr hanging for minutes: stop it with Ctrl+C and run it again.
 
 ## minted and shell escape
 

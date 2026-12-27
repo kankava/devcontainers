@@ -24,7 +24,7 @@ Each feature is also published on its own as `ghcr.io/kankava/devcontainer-featu
 In a project, create `.devcontainer/devcontainer.json`:
 
 ```jsonc
-{ "image": "ghcr.io/kankava/devcontainer-images/cpp:latest" }
+{ "image": "ghcr.io/kankava/devcontainer-images/cpp:1" }
 ```
 
 Then open it with any of these:
@@ -65,7 +65,7 @@ Tags decide which updates a project gets:
 
 Each version is built and published once. Debian's security updates come as new patch versions (`1.0.1`, `1.0.2`, …). Tags the images have moved past stay as they were: an older version's (such as `1.0` once `1.1` is out), and `trixie` and `debian13` once the images move to Debian 14. The [releases](https://github.com/kankava/devcontainers/releases) list what changed in each version.
 
-Published versions come with a signed build provenance attestation ([GitHub's artifact attestations](https://docs.github.com/en/actions/security-guides/using-artifact-attestations-to-establish-provenance-for-builds)), which ties the image to the commit and workflow run that built it. The first few came before it and have none: base 1.0.0, cpp 1.0.0, lualatex 1.0.2 and racket 1.0.0. To check an image:
+Published versions come with a signed build provenance attestation ([GitHub's artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), which ties the image to the commit and workflow run that built it. The first few came before it and have none: base, cpp and racket 1.0.0, and lualatex up to 1.0.2. To check an image:
 
 ```sh
 gh attestation verify oci://ghcr.io/kankava/devcontainer-images/<image>:<version> --repo kankava/devcontainers
@@ -85,7 +85,7 @@ A container runs a single image, so languages are combined with features instead
 
 ```jsonc
 {
-  "image": "ghcr.io/kankava/devcontainer-images/haskell:latest",
+  "image": "ghcr.io/kankava/devcontainer-images/haskell:1",
   "features": {
     "ghcr.io/kankava/devcontainer-features/rust:1": {}
   }
@@ -96,7 +96,7 @@ A container runs a single image, so languages are combined with features instead
 
 ```jsonc
 {
-  "image": "ghcr.io/kankava/devcontainer-images/base:latest",
+  "image": "ghcr.io/kankava/devcontainer-images/base:1",
   "features": {
     "ghcr.io/kankava/devcontainer-features/cpp:1": {},
     "ghcr.io/kankava/devcontainer-features/rust:1": {}
@@ -106,16 +106,24 @@ A container runs a single image, so languages are combined with features instead
 
 To update toolchains installed by features, `docker pull` the base image and rebuild the project's image with `devcontainer up --workspace-folder . --remove-existing-container --build-no-cache`.
 
-Features also work on any other Debian-based image:
+## Choosing versions
+
+Each image has one version of its toolchain, the default of its feature. For another, start from `base` and set the feature's options, which its README lists:
 
 ```jsonc
 {
-  "image": "debian:trixie",
+  "image": "ghcr.io/kankava/devcontainer-images/base:1",
   "features": {
     "ghcr.io/kankava/devcontainer-features/haskell:1": { "ghcVersion": "9.8.4" }
   }
 }
 ```
+
+Don't add a feature to the image that already includes it: it would install a second toolchain on top of the first.
+
+Some tools also switch versions inside a container, without the option: rustup reads the project's `rust-toolchain.toml`, and GHCup installs other GHCs.
+
+Features work on a plain `debian:trixie` image too. Other Debian-based images may work, but aren't tested.
 
 ## Repository layout
 

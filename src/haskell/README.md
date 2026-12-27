@@ -38,7 +38,7 @@ The toolchain belongs to a `ghcup` group that includes the container user, so `g
 
 ## Versions
 
-The defaults are GHCup's Recommended versions. GHC 9.10.3 goes with Stackage LTS 24; LTS 25 has moved on to GHC 9.12. Each option takes a version, and `hlsVersion` has to support `ghcVersion`. An image is built once per version, so a project that pins an exact image version, such as `haskell:1.0.0`, keeps the same toolchain.
+The defaults are GHCup's Recommended versions. GHC 9.10.3 goes with Stackage LTS 24; LTS 25 has moved on to GHC 9.12. Each option takes a version, and `hlsVersion` has to support `ghcVersion`. An image is built once per version, so a project that pins an exact image version, such as `haskell:1.0.0`, keeps the same toolchain. For other versions than the image's, see [Choosing versions](../../README.md#choosing-versions).
 
 To keep the image smaller, HLS only keeps the server for the GHC installed at build time. After installing another GHC, reinstall HLS to get the servers for all GHC versions it supports: `ghcup rm hls 2.14.0.0 && ghcup install hls 2.14.0.0 --set`.
 
