@@ -1,7 +1,7 @@
 name: Images
 
 # A release is a push that bumps versions (scripts/bump.sh); every other push still runs the
-# version checks. Running it by hand publishes whatever a failed run left unpublished.
+# version checks. Running it by hand publishes whatever a failed run left unpublished, only on main.
 on:
   push:
     branches: [main]
@@ -17,6 +17,9 @@ concurrency:
 jobs:
   # Checks the image versions, works out the tags and lists the versions to publish
   prepare:
+    # A manual run can be started on any branch, but only main publishes. The other jobs need this
+    # one, so they're skipped with it
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
     permissions:
       contents: read
