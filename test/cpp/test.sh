@@ -56,6 +56,46 @@ check "address sanitizer" bash -c 'printf "#include <stdlib.h>\nint main(void) {
 check "leak sanitizer (needs ptrace)" bash -c 'printf "#include <stdlib.h>\nvoid *p;\nint main(void) { p = malloc(16); p = 0; return 0; }\n" > leak.c && clang -fsanitize=address -g leak.c -o leak && { ./leak 2> leak.err || true; } && grep -q "detected memory leaks" leak.err'
 check "gdb runs program" bash -c 'gdb -batch -ex run ./c-gcc 2>&1 | grep -qx hello'
 check "lldb runs program" bash -c 'lldb --batch -o run ./c-gcc 2>&1 | grep -q "exited with status = 0"'
+cat > par.cpp << 'EOF'
+#include <algorithm>
+#include <atomic>
+#include <execution>
+#include <thread>
+#include <vector>
+
+// Succeeds only if std::execution::par uses more than one thread
+int main() {
+    std::vector<int> v(64);
+    std::atomic<bool> other{false};
+    auto main_thread = std::this_thread::get_id();
+    std::for_each(std::execution::par, v.begin(), v.end(), [&](int &) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        if (std::this_thread::get_id() != main_thread) other = true;
+    });
+    return other ? 0 : 1;
+}
+EOF
+cat > omp.c << 'EOF'
+#include <omp.h>
+
+int main(void) {
+    int sum = 0;
+    int threads = 0;
+#pragma omp parallel num_threads(4) reduction(+ : sum)
+    {
+#pragma omp single
+        threads = omp_get_num_threads();
+        sum += 1;
+    }
+    return threads == 4 && sum == 4 ? 0 : 1;
+}
+EOF
+for cxx in g++ clang++; do
+    check "parallel algorithms on TBB with ${cxx}" bash -c "${cxx} -std=c++20 par.cpp -ltbb -o par && ./par"
+done
+for cc in gcc clang; do
+    check "OpenMP with ${cc}" bash -c "${cc} -fopenmp omp.c -o omp && ./omp"
+done
 check "valgrind" valgrind --error-exitcode=1 --leak-check=full -q ./c-gcc
 
 # The container settings from devcontainer-feature.json, which devcontainer tools apply

@@ -6,6 +6,8 @@ set -euo pipefail
 # - editor tooling: clangd (language server), clang-format, clang-tidy
 # - build: make, cmake, ninja, pkg-config, ccache, bear (compile_commands.json for Make projects)
 # - debugging: gdb, lldb, valgrind, and Clang's sanitizer runtimes (libclang-rt-dev)
+# - parallel programming: TBB, which GCC's parallel algorithms run on, and OpenMP for Clang (GCC
+#   has its own)
 # - man pages for the C library and system calls
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -19,6 +21,8 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     cmake \
     gdb \
     libclang-rt-dev \
+    libomp-dev \
+    libtbb-dev \
     lld \
     lldb \
     man-db \

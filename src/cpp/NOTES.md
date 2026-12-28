@@ -6,6 +6,7 @@ Debian's packages, in the versions of its current release (Debian 13):
 - clangd (language server), clang-format and clang-tidy
 - CMake 3.31, Ninja, Make, pkg-config, ccache, and bear (writes `compile_commands.json` for Make projects)
 - gdb 16, lldb 19 and valgrind
+- TBB, and OpenMP for both compilers, see [Parallel programs](#parallel-programs)
 - the C library and system call man pages (`man 3 printf`), and `man` to read them
 
 ## Versions
@@ -22,6 +23,11 @@ Debian packages most C and C++ libraries, e.g. `sudo apt-get update && sudo apt-
 - or in the project's own Dockerfile, `FROM` this image, used through `build.dockerfile` in `devcontainer.json`
 
 CMake's `FetchContent` works as usual, for libraries built from source with the project.
+
+## Parallel programs
+
+- C++'s parallel algorithms (`std::execution::par`) run on TBB: link with `-ltbb`, or in CMake `find_package(TBB)` and `TBB::tbb`. The same library has TBB's own API (`tbb::parallel_for`, …).
+- OpenMP: compile with `-fopenmp`, with GCC or Clang, or in CMake `find_package(OpenMP)` and `OpenMP::OpenMP_CXX`. `OMP_NUM_THREADS` sets the number of threads.
 
 ## clangd and compile_commands.json
 

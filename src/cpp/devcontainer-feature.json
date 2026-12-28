@@ -1,8 +1,8 @@
 {
   "id": "cpp",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "name": "C and C++",
-  "description": "GCC and Clang with clangd, clang-format, clang-tidy, CMake, Ninja, gdb, lldb and valgrind.",
+  "description": "GCC and Clang with clangd, clang-format, clang-tidy, CMake, Ninja, gdb, lldb, valgrind, TBB and OpenMP.",
   "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/cpp",
   "capAdd": [
     "SYS_PTRACE"
