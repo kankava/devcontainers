@@ -26,7 +26,6 @@ jobs:
     outputs:
       bases: ${{ steps.prepare.outputs.bases }}
       images: ${{ steps.prepare.outputs.images }}
-      chained: ${{ steps.prepare.outputs.chained }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,7 +70,7 @@ jobs:
           # Each version is published once, and marked with the git tag image_<name>_<version>.
           # A published version's files (scripts/inputs.sh) must not have changed since; a new
           # version must be higher than the last published one, and an image built on another
-          # (on base, or e.g. cuda on cpp) must build on that image's current version
+          # must build on that image's current version
           declare -A infos
           new=()
           status=0
@@ -97,8 +96,8 @@ jobs:
                       status=1
                   fi
               fi
-              if (( $(jq .depth <<< "${info}") > 2 )); then
-                  echo "::error::${name} builds on an image that builds on an image on base, but the jobs below build three levels at most"
+              if (( $(jq .depth <<< "${info}") > 1 )); then
+                  echo "::error::${name} builds on ${repository}, which isn't a base image, but the jobs below only build base images and images on those: build it on base with the features it needs"
                   status=1
               fi
               if git rev-parse -q --verify "refs/tags/image_${name}_${version}" > /dev/null; then
@@ -135,21 +134,18 @@ jobs:
                   '{name, repository, version, $archs, $variants}' <<< "${info}"
           }
           # Built in stages, each after the images it builds on: the base images (the base job),
-          # the images on base (the image job), then the images on those (the chained job)
+          # then the images on base (the image job)
           bases=()
           images=()
-          chained=()
           for name in "${new[@]}"; do
               case "$(jq .depth <<< "${infos[${name}]}")" in
                   0) bases+=("$(publish "${name}")") ;;
                   1) images+=("$(publish "${name}")") ;;
-                  2) chained+=("$(publish "${name}")") ;;
               esac
           done
           {
               echo "bases=$(printf '%s\n' "${bases[@]}" | jq -sc .)"
               echo "images=$(printf '%s\n' "${images[@]}" | jq -sc .)"
-              echo "chained=$(printf '%s\n' "${chained[@]}" | jq -sc .)"
           } >> "$GITHUB_OUTPUT"
           echo "To publish: ${new[*]:-nothing}"
 
@@ -192,31 +188,6 @@ jobs:
       fail-fast: false
       matrix:
         image: ${{ fromJSON(needs.prepare.outputs.images) }}
-    uses: ./.github/workflows/build-image.yml
-    with:
-      image: ${{ matrix.image.name }}
-      repository: ${{ matrix.image.repository }}
-      archs: ${{ toJSON(matrix.image.archs) }}
-      variants: ${{ toJSON(matrix.image.variants) }}
-      version: ${{ matrix.image.version }}
-
-  # Images built on images other than base, e.g. cuda on cpp, once those are published. A job
-  # waits for every entry of the jobs it needs, so these also wait for the other images on base.
-  # The images they build on come from the registry, whether this run rebuilt them or not.
-  chained:
-    name: ${{ matrix.image.name }}
-    needs: [prepare, base, image]
-    # Runs when the earlier stages were built or skipped, not when one failed
-    if: ${{ !cancelled() && needs.prepare.result == 'success' && needs.base.result != 'failure' && needs.image.result != 'failure' && needs.prepare.outputs.chained != '[]' }}
-    permissions:
-      contents: write # a release, with its git tag, for each published version
-      packages: write
-      id-token: write # build provenance attestations
-      attestations: write
-    strategy:
-      fail-fast: false
-      matrix:
-        image: ${{ fromJSON(needs.prepare.outputs.chained) }}
     uses: ./.github/workflows/build-image.yml
     with:
       image: ${{ matrix.image.name }}
