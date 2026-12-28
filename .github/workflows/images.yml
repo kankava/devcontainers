@@ -30,7 +30,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # for the git tags of published versions
-      - id: prepare
+      - name: Check the versions and list the images to publish
+        id: prepare
         run: |
           # The Debian release of each variant of the base images, from the image their Dockerfile
           # starts from (FROM debian:${VARIANT}), e.g. "debian 13 trixie" for trixie, and for a
