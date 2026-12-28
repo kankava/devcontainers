@@ -4,6 +4,7 @@
 #   feature whose devcontainer-feature.json or NOTES.md the commit changes, regenerate its README;
 #   if that differs from what's staged, stop the commit so it can be reviewed and staged
 # - checks that the Markdown files the commit changes are formatted and lint-free
+# - checks the GitHub Actions workflows with actionlint when the commit changes one
 #
 # Enable once per clone: git config core.hooksPath .githooks
 set -euo pipefail
@@ -45,6 +46,18 @@ if (( ${#markdown[@]} > 0 )); then
     elif ! output="$(scripts/markdown.sh --check "${markdown[@]}" 2>&1)"; then
         echo "${output}" >&2
         echo "pre-commit: Markdown needs formatting or fixes: run scripts/markdown.sh, fix what it reports, git add, and commit again." >&2
+        status=1
+    fi
+fi
+
+if ! git diff --cached --quiet -- .github/workflows .github/actionlint.yaml scripts/actionlint.sh; then
+    lint=0
+    output="$(scripts/actionlint.sh 2>&1)" || lint=$?
+    if (( lint >= 125 )); then
+        echo "pre-commit: Docker can't run actionlint, not checking the workflows (CI still does)" >&2
+    elif (( lint != 0 )); then
+        echo "${output}" >&2
+        echo "pre-commit: fix what actionlint reports in the workflows, git add, and commit again." >&2
         status=1
     fi
 fi

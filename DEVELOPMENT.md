@@ -16,7 +16,8 @@ scripts/inputs.sh      lists the files an image is built from, for the version c
 scripts/image-info.sh  where an image is published, its variants, and the image it builds on
 scripts/docs.sh        regenerates the feature READMEs
 scripts/markdown.sh    formats the Markdown (Prettier, which also lines up tables) and lints it (markdownlint)
-.githooks/             pre-commit hook that keeps the feature READMEs in sync and checks the Markdown
+scripts/actionlint.sh  checks the GitHub Actions workflows (actionlint)
+.githooks/             pre-commit hook that keeps the feature READMEs in sync and checks the Markdown and the workflows
 ```
 
 ## Building locally
@@ -28,6 +29,7 @@ scripts/test.sh cpp              # test built images, with their features' tests
 devcontainer features test --features cpp --base-image ghcr.io/kankava/devcontainer-images/base:latest
 scripts/docs.sh                  # after changing a feature's options or NOTES.md
 scripts/markdown.sh              # format and lint the Markdown; --check only reports
+scripts/actionlint.sh            # check the GitHub Actions workflows
 ```
 
 Local builds are for the machine's own architecture, in each of the image's variants, tagged with its version and the variant (`1.0.0-trixie`), and for the default variant also `latest` and the bare version. `VARIANT=<variant>` builds or tests one variant only.
@@ -42,7 +44,7 @@ After cloning, enable the repository's git hooks once:
 git config core.hooksPath .githooks
 ```
 
-The pre-commit hook regenerates the feature READMEs when a commit changes a feature's `devcontainer-feature.json` or `NOTES.md`, and stops the commit if a README needs staging. It skips itself when the devcontainer CLI isn't installed; CI checks the READMEs either way. It also checks that the Markdown files a commit changes are formatted and lint-free (`scripts/markdown.sh --check`, which needs Node.js).
+The pre-commit hook regenerates the feature READMEs when a commit changes a feature's `devcontainer-feature.json` or `NOTES.md`, and stops the commit if a README needs staging. It skips itself when the devcontainer CLI isn't installed; CI checks the READMEs either way. It also checks that the Markdown files a commit changes are formatted and lint-free (`scripts/markdown.sh --check`, which needs Node.js), and checks the workflows when a commit changes one (`scripts/actionlint.sh`, which needs Docker).
 
 ## Adding a language
 
@@ -57,11 +59,12 @@ GitHub Actions does the publishing, but the scripts run anywhere, so another CI 
 
 - **Features** (`.github/workflows/features.yml`): on a push or pull request, tests the features whose files it changes (not for changes to Markdown only), every feature when it changes a file they share (base, or the workflow itself), and any feature whose version isn't published yet. Then, on a push to `main`, publishes to `ghcr.io/kankava/devcontainer-features/*` each feature whose `version` in `devcontainer-feature.json` isn't published yet. CI fails when a published feature's files change without a new version. A monthly scheduled run tests every feature, without publishing, to catch breakage upstream; running the workflow by hand tests every feature and publishes whatever a failed run left unpublished.
 - **Markdown** (`.github/workflows/markdown.yml`): checks that the feature READMEs are up to date (`scripts/docs.sh`) and that every Markdown file is formatted and lint-free (`scripts/markdown.sh --check`).
+- **Workflows** (`.github/workflows/workflows.yml`): checks the workflows themselves with actionlint (`scripts/actionlint.sh`) when one changes.
 - **Images** (`.github/workflows/images.yml`): on a push to `main`, publishes every image whose version in `image.json` isn't published yet, with the tags from [Using an image](README.md#using-an-image). Each variant builds natively on each architecture's runner (`ubuntu-26.04`, `ubuntu-26.04-arm`), where the image's tests run before it's pushed as `build-<variant>-<arch>`. Then [build-image.yml](.github/workflows/build-image.yml) combines the architectures into the published tags, attests their build provenance (signed, and kept by GitHub rather than in the registry) and creates a GitHub release, tagged `image_<name>_<version>` in git, with the commits since the previous version. `<name>` is the image's folder, so base's releases are `base-debian <version>`. The base images are built first, then the images on base. An image on one of those isn't supported in CI: build it on base with the features it needs. The architectures per image are set in the workflow's `prepare` job. Running the workflow by hand publishes whatever a failed run left unpublished.
 
 Features are tested on both architectures too. GitHub's ARM runners are free for public repositories; a private one needs paid larger runners.
 
-The workflows pin what they run on, so a change upstream can't change a build unnoticed: the runners to one Ubuntu release, each action to a commit (Dependabot proposes updates weekly), and the devcontainer CLI to one version, which is updated by hand in the three workflows that install it.
+The workflows pin what they run on, so a change upstream can't change a build unnoticed: the runners to one Ubuntu release, each action to a commit (Dependabot proposes updates weekly), and the devcontainer CLI to one version, which is updated by hand in the three workflows that install it. actionlint, Prettier and markdownlint are pinned in the scripts that run them.
 
 Packages published from a public repository like this one are public too, so pulling them needs no login.
 
