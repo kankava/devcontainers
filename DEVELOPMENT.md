@@ -34,6 +34,8 @@ scripts/actionlint.sh            # check the GitHub Actions workflows
 
 Local builds are for the machine's own architecture, in each of the image's variants, tagged with its version and the variant (`1.0.0-trixie`), and for the default variant also `latest` and the bare version. `VARIANT=<variant>` builds or tests one variant only.
 
+`REGISTRY=<registry>/<namespace>` changes the image prefix for both output tags and parent images. Parent versions and variants stay pinned; build or copy those parents into that registry first. Only the staged build configuration changes, not the repository's files.
+
 CI uses devcontainer CLI 0.93.0; the same version locally (`npm install -g @devcontainers/cli@0.93.0`) gives the same feature READMEs. Without a global install, prefix with `DEVCONTAINER="npx -y @devcontainers/cli@0.93.0"`.
 
 Run one `devcontainer features test` at a time on a machine: when a run finishes, it removes every feature-test container on the Docker host, including those of a run still in progress.

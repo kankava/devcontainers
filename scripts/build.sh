@@ -7,7 +7,7 @@
 #   Each image is built in each of its variants (scripts/image-info.sh).
 #
 # Environment:
-#   REGISTRY      image prefix (default: ghcr.io/kankava/devcontainer-images)
+#   REGISTRY      image prefix for outputs and their parents (default: ghcr.io/kankava/devcontainer-images)
 #   VARIANT       build only this variant
 #   TAGS          space-separated tags, for one variant (default: "<version>-<variant>", the
 #                 version from the image's image.json, plus "latest <version>" for its default variant)
@@ -73,6 +73,14 @@ for name in "$@"; do
     # so build from a staged copy in that layout with src/ alongside
     mkdir -p "${stage}/${name}"
     cp -r "${ROOT}/images/${name}" "${stage}/${name}/.devcontainer"
+    # Keep the parent's pinned version and variant, but use the same registry as the outputs.
+    # Edit only the staged copy; the repository's JSONC files keep their comments and defaults.
+    parent="$(jq -r --arg registry "${REGISTRY}" '.parent | select(.) | "\($registry)/\(.repository):\(.version)-\(.variant)"' <<< "${info}")"
+    if [[ -n "${parent}" ]]; then
+        config="${stage}/${name}/.devcontainer/devcontainer.json"
+        awk -v parent="${parent}" '/"image":/ { sub(/"image": *"[^"]*"/, "\"image\": \"" parent "\"") } { print }' "${config}" > "${config}.tmp"
+        mv "${config}.tmp" "${config}"
+    fi
     if [[ -d "${ROOT}/src" ]]; then
         cp -r "${ROOT}/src" "${stage}/${name}/.devcontainer/features"
     fi
