@@ -22,7 +22,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Images build on top of each other, which needs a builder that sees local images:
 # the context's own (docker driver) builder does, a docker-container builder doesn't
 if [[ -z "${BUILDX_BUILDER:-}" ]] && command -v docker > /dev/null; then
-    export BUILDX_BUILDER="$(docker context show)"
+    BUILDX_BUILDER="$(docker context show)"
+    export BUILDX_BUILDER
 fi
 
 # No BuildKit provenance attestation: it's unsigned, and pushed it shows up as an extra

@@ -22,7 +22,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # The CLI builds an image on top that gives the container user the host user's UID, which
 # needs a builder that sees local images, as in build.sh
 if [[ -z "${BUILDX_BUILDER:-}" ]] && command -v docker > /dev/null; then
-    export BUILDX_BUILDER="$(docker context show)"
+    BUILDX_BUILDER="$(docker context show)"
+    export BUILDX_BUILDER
 fi
 
 if (( $# == 0 )); then

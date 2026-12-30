@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Check the GitHub Actions workflows with actionlint, and the shell scripts in them with
-# shellcheck, which its image includes. Settings: .github/actionlint.yaml.
+# ShellCheck, which its image includes. Settings: .github/actionlint.yaml.
 #
 # Usage: scripts/actionlint.sh
 #

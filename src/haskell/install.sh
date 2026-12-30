@@ -85,7 +85,8 @@ fi
 
 if (( ${#cabal_tools[@]} > 0 )); then
     # Throwaway cabal dir: only the built executables end up in the image
-    export CABAL_DIR="$(mktemp -d)"
+    CABAL_DIR="$(mktemp -d)"
+    export CABAL_DIR
     cabal update
     # One install per tool: hlint and ormolu can need different ghc-lib-parser versions, which
     # one build plan can't hold (hlint 3.10 needs 9.12, ormolu 0.9 needs 9.14)
