@@ -20,6 +20,12 @@ Every image is built for amd64 and arm64 (Apple Silicon Macs, ARM Linux). Docker
 
 Each feature is also published on its own as `ghcr.io/kankava/devcontainer-features/<name>:1`. Its README (linked above) lists its options and details. Features install for the machine they run on, amd64 or arm64.
 
+Some features have no image, because only some projects need them or because they install in seconds:
+
+| Feature `ghcr.io/kankava/devcontainer-features/…` | Contents                                                             |
+| ------------------------------------------------- | -------------------------------------------------------------------- |
+| [`node`](src/node)                                | Node.js with npm, pnpm and TypeScript, including its language server |
+
 ## Using an image
 
 In a project, create `.devcontainer/devcontainer.json`:
@@ -72,6 +78,25 @@ Published versions come with a signed build provenance attestation ([GitHub's ar
 gh attestation verify oci://ghcr.io/kankava/devcontainer-images/<image>:<version> --repo kankava/devcontainers
 ```
 
+## Using a feature
+
+A feature adds a tool or language to an image. Every language image above is `base` with the feature of the same name already installed: `python:1` has the `python` feature, for example. Use a feature yourself for what has no image, such as [`node`](src/node), to add a language to another image, or to choose a version:
+
+```jsonc
+{
+  "image": "ghcr.io/kankava/devcontainer-images/base:1",
+  "features": {
+    "ghcr.io/kankava/devcontainer-features/node:1": {}
+  }
+}
+```
+
+Open the project as above. The feature installs when the container is first created, so that takes longer than with an image alone. Plain `docker run` can't install features: it needs one of the devcontainer tools.
+
+`:1` gets every update up to the next major version, and `:1.0.0` stays on one version. A feature's options go between its braces, see [Choosing versions](#choosing-versions). To combine several, see [Mixing languages](#mixing-languages).
+
+Features work on a plain `debian:trixie` image too. Other Debian-based images may work, but aren't tested.
+
 ## Variants
 
 `base` is built in variants, each on a different tag of Debian's image and named at the end of its tags. There's one so far, `trixie`, built on `debian:trixie`, with the tags above: as the default variant, it also gets `latest` and the bare version (`1`, `1.0`, `1.0.0`).
@@ -123,8 +148,6 @@ Each image has one version of its toolchain, the default of its feature. For ano
 Don't add a feature to the image that already includes it: it would install a second toolchain on top of the first.
 
 Some tools also switch versions inside a container, without the option: rustup reads the project's `rust-toolchain.toml`, and GHCup installs other GHCs.
-
-Features work on a plain `debian:trixie` image too. Other Debian-based images may work, but aren't tested.
 
 ## Showing windows
 

@@ -1,0 +1,20 @@
+{
+  "id": "node",
+  "version": "1.0.0",
+  "name": "Node.js",
+  "description": "Node.js with npm, pnpm and TypeScript, whose compiler is also the language server for JavaScript and TypeScript.",
+  "documentationURL": "https://github.com/kankava/devcontainers/tree/main/src/node",
+  "options": {
+    "nodeVersion": {
+      "type": "string",
+      "default": "26.15.1",
+      "proposals": [
+        "26.15.1",
+        "24.24.0",
+        "26",
+        "24"
+      ],
+      "description": "Node.js version, a full one or a major one (24) for its latest release."
+    }
+  }
+}

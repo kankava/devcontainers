@@ -1,0 +1,10 @@
+{
+  "node24": {
+    "image": "debian:trixie",
+    "features": {
+      "node": {
+        "nodeVersion": "24"
+      }
+    }
+  }
+}
