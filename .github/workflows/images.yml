@@ -9,7 +9,7 @@ on:
     paths: ["images/**", "!images/*/*.md", "src/**", "!src/*/*.md", "scripts/**", ".github/workflows/images.yml", ".github/workflows/build-image.yml"]
   workflow_dispatch:
 
-# One run at a time, since every run pushes to the same build-<variant>-<arch> tags
+# One run at a time, so checking and publishing release tags cannot race another run
 concurrency:
   group: images
   cancel-in-progress: false

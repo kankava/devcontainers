@@ -3,9 +3,9 @@ name: Workflows
 on:
   push:
     branches: [main]
-    paths: [".github/workflows/**", ".github/actionlint.yaml", "scripts/actionlint.sh"]
+    paths: [".github/workflows/**", ".github/actionlint.yaml", "scripts/actionlint.sh", "scripts/publish-image.sh", "scripts/build.sh", "scripts/tests/**"]
   pull_request:
-    paths: [".github/workflows/**", ".github/actionlint.yaml", "scripts/actionlint.sh"]
+    paths: [".github/workflows/**", ".github/actionlint.yaml", "scripts/actionlint.sh", "scripts/publish-image.sh", "scripts/build.sh", "scripts/tests/**"]
   workflow_dispatch:
 
 jobs:
@@ -17,3 +17,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Workflows are valid (actionlint)
         run: scripts/actionlint.sh
+      - name: Build and publication regressions
+        run: python3 -m unittest discover -s scripts/tests -v

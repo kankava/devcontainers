@@ -55,20 +55,29 @@ jobs:
         run: scripts/build.sh "${{ inputs.image }}"
         env:
           VARIANT: ${{ matrix.variant.name }}
-          TAGS: build-${{ matrix.variant.name }}-${{ matrix.arch }}
+          TAGS: build-${{ github.run_id }}-${{ matrix.variant.name }}-${{ matrix.arch }}
       - name: Test
         run: scripts/test.sh "${{ inputs.image }}"
         env:
           VARIANT: ${{ matrix.variant.name }}
-          TAG: build-${{ matrix.variant.name }}-${{ matrix.arch }}
+          TAG: build-${{ github.run_id }}-${{ matrix.variant.name }}-${{ matrix.arch }}
       # Under a tag per variant and architecture, which the merge job combines
       - name: Push
-        run: docker push "${REGISTRY}/${{ inputs.repository }}:build-${{ matrix.variant.name }}-${{ matrix.arch }}"
+        run: docker push "${REGISTRY}/${{ inputs.repository }}:build-${{ github.run_id }}-${{ matrix.variant.name }}-${{ matrix.arch }}"
 
   # Publishes only once every variant has built and passed its tests on every architecture
   merge:
     needs: build
     runs-on: ubuntu-26.04
+    env:
+      NAME: ${{ inputs.image }}
+      IMAGE: ghcr.io/kankava/devcontainer-images/${{ inputs.repository }}
+      ARCHS: ${{ inputs.archs }}
+      VARIANTS: ${{ inputs.variants }}
+      VERSION: ${{ inputs.version }}
+      REVISION: ${{ github.sha }}
+      BUILD_ID: ${{ github.run_id }}
+      RELEASE_DIR: ${{ github.workspace }}/.image-release
     permissions:
       contents: write # the release and its git tag
       packages: write
@@ -84,42 +93,28 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Combine the architectures into the published tags
-        env:
-          IMAGE: ${{ env.REGISTRY }}/${{ inputs.repository }}
-          ARCHS: ${{ inputs.archs }}
-          VARIANTS: ${{ inputs.variants }}
-          VERSION: ${{ inputs.version }}
-        run: |
-          for variant in $(jq -r '.[].name' <<< "${VARIANTS}"); do
-              mapfile -t sources < <(jq -r --arg image "${IMAGE}" --arg variant "${variant}" '.[] | "\($image):build-\($variant)-\(.)"' <<< "${ARCHS}")
-              read -ra tags <<< "$(jq -r --arg variant "${variant}" '.[] | select(.name == $variant) | .tags' <<< "${VARIANTS}")"
-              args=()
-              for tag in "${tags[@]}"; do
-                  args+=(--tag "${IMAGE}:${tag}")
-              done
-              docker buildx imagetools create "${args[@]}" "${sources[@]}"
-              docker buildx imagetools inspect "${IMAGE}:${VERSION}-${variant}"
-              # The variant's index, which every one of its tags points to, for the attestation
-              digest="$(docker buildx imagetools inspect "${IMAGE}:${VERSION}-${variant}" --format '{{json .Manifest}}' | jq -r .digest)"
-              echo "${digest#sha256:}  ${IMAGE}" >> "${RUNNER_TEMP}/subjects.txt"
-          done
+      - name: Prepare the multi-architecture release candidates
+        id: candidates
+        run: scripts/publish-image.sh prepare
       # Signed SLSA build provenance for each published index (gh attestation verify), kept by
-      # GitHub rather than pushed to the registry, which would add an entry to the package
+      # GitHub rather than pushed to the registry, which would add an entry to the package.
+      # Candidates of an earlier commit were attested by its own run before any release tag moved;
+      # attesting them here would name the wrong commit
       - name: Attest the build provenance
+        if: steps.candidates.outputs.revision == github.sha
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-checksums: ${{ runner.temp }}/subjects.txt
+          subject-checksums: ${{ env.RELEASE_DIR }}/subjects.txt
+      - name: Publish the attested digests under the release tags
+        run: scripts/publish-image.sh promote
       # The release's git tag, image_<name>_<version>, marks the commit that published this
       # version, which images.yml compares with to check for changes without a version bump
       - name: Create the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          NAME: ${{ inputs.image }}
-          VERSION: ${{ inputs.version }}
-          VARIANTS: ${{ inputs.variants }}
-          IMAGE: ${{ env.REGISTRY }}/${{ inputs.repository }}
+          # The commit that built the images, which can be earlier than this run's
+          REVISION: ${{ steps.candidates.outputs.revision }}
         run: |
           tag="image_${NAME}_${VERSION}"
           if gh release view "${tag}" > /dev/null 2>&1; then
@@ -141,7 +136,7 @@ jobs:
               else
                   echo "Changes since ${last}:"
                   echo
-                  git log --format='- %s (%h)' "image_${NAME}_${last}..${GITHUB_SHA}" -- "${inputs[@]}"
+                  git log --format='- %s (%h)' "image_${NAME}_${last}..${REVISION}" -- "${inputs[@]}"
               fi
           } > "${RUNNER_TEMP}/notes.md"
-          gh release create "${tag}" --target "${GITHUB_SHA}" --title "${NAME} ${VERSION}" --notes-file "${RUNNER_TEMP}/notes.md"
+          gh release create "${tag}" --target "${REVISION}" --title "${NAME} ${VERSION}" --notes-file "${RUNNER_TEMP}/notes.md"

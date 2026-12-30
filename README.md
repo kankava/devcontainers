@@ -64,7 +64,7 @@ Tags decide which updates a project gets:
 | `1.0.0`, `1.0.0-trixie` | one build, which never changes                                               |
 | `trixie`, `debian13`    | every release on Debian 13 (moving to Debian 14 will be a new major version) |
 
-Each version is built and published once. Debian's security updates come as new patch versions (`1.0.1`, `1.0.2`, …). Tags the images have moved past stay as they were: an older version's (such as `1.0` once `1.1` is out), and `trixie` and `debian13` once the images move to Debian 14. The [releases](https://github.com/kankava/devcontainers/releases) list what changed in each version.
+Each exact version keeps the same image, including when a failed release is retried. Debian's security updates come as new patch versions (`1.0.1`, `1.0.2`, …). Tags the images have moved past stay as they were: an older version's (such as `1.0` once `1.1` is out), and `trixie` and `debian13` once the images move to Debian 14. The [releases](https://github.com/kankava/devcontainers/releases) list what changed in each version.
 
 Published versions come with a signed build provenance attestation ([GitHub's artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), which ties the image to the commit and workflow run that built it. The first few came before it and have none: base, cpp and racket 1.0.0, and lualatex up to 1.0.2. To check an image:
 
